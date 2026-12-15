@@ -88,7 +88,7 @@ class AppTheme {
   static ButtonStyle _primaryButtonStyle(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final action = AppColors.actionFor(brightness);
-    final pressed = isDark ? const Color(0xFF5E46CF) : AppColors.secondary;
+    final pressed = isDark ? const Color(0xFF354638) : const Color(0xFF3D533F);
     final disabled = isDark
         ? AppColors.separatorDark.withValues(alpha: 0.72)
         : AppColors.separatorLight.withValues(alpha: 0.72);
@@ -231,17 +231,17 @@ class AppTheme {
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: primary,
-      onPrimary: isDark ? const Color(0xFF21173C) : Colors.white,
+      onPrimary: isDark ? const Color(0xFF243025) : Colors.white,
       primaryContainer: primaryContainer,
       onPrimaryContainer: onPrimaryContainer,
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
       secondaryContainer:
-          isDark ? const Color(0xFF3C245C) : const Color(0xFFF0E7FF),
+          isDark ? const Color(0xFF443829) : const Color(0xFFEADCC8),
       onSecondaryContainer:
-          isDark ? const Color(0xFFF1E7FF) : const Color(0xFF43216D),
+          isDark ? const Color(0xFFF2E5D1) : const Color(0xFF5B432B),
       tertiary: AppColors.accent,
-      onTertiary: isDark ? const Color(0xFF21173C) : const Color(0xFF2D1748),
+      onTertiary: isDark ? const Color(0xFF273020) : const Color(0xFF26321F),
       error: AppColors.error,
       onError: Colors.white,
       surface: surface,
@@ -405,7 +405,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? elevatedSurface : Colors.white,
+        fillColor: isDark ? elevatedSurface : AppColors.groupedSurfaceLight,
         prefixIconColor: textSecondary,
         suffixIconColor: primary,
         labelStyle:

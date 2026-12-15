@@ -1,4 +1,5 @@
 import 'package:body_calendar/core/theme/app_colors.dart';
+import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:flutter/material.dart';
 
 /// A rounded panel for content placed on an iOS grouped background.
@@ -28,33 +29,17 @@ class IosGroupedSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = color ?? context.appGroupedSurface;
-    return Container(
+    return CasualTextureSurface(
       margin: margin,
       padding: padding,
       clipBehavior: clipBehavior,
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(
-          color: showBorder
-              ? context.appSeparator
-              : (isDark
-                  ? context.appSeparator.withValues(alpha: 0.78)
-                  : const Color(0xFFE7E1F4)),
-          width: 1,
-        ),
-        boxShadow: showShadow
-            ? [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.20)
-                      : AppColors.primaryLight.withValues(alpha: 0.055),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ]
-            : null,
-      ),
+      color: surfaceColor,
+      borderRadius: borderRadius,
+      borderColor: showBorder
+          ? context.appSeparator
+          : context.appSeparator.withValues(alpha: isDark ? 0.78 : 0.66),
+      showShadow: showShadow,
+      textureOpacity: isDark ? 0.38 : 0.46,
       child: child,
     );
   }
@@ -78,29 +63,19 @@ class IosHeroSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    final surfaceColor = Color.alphaBlend(
+      context.appPrimaryContainer.withValues(alpha: isDark ? 0.42 : 0.34),
+      context.appGroupedSurface,
+    );
+    return CasualTextureSurface(
       margin: margin,
       padding: padding,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [Color(0xFF30264B), Color(0xFF1A1628)]
-              : const [Color(0xFFE7E2FF), Color(0xFFFCFAFF)],
-        ),
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(
-          color: context.appPrimary.withValues(alpha: isDark ? 0.28 : 0.20),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appPrimary.withValues(alpha: isDark ? 0.10 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
+      color: surfaceColor,
+      tint: surfaceColor,
+      textureOpacity: isDark ? 0.46 : 0.56,
+      borderRadius: borderRadius,
+      borderColor: context.appPrimary.withValues(alpha: isDark ? 0.34 : 0.26),
+      showShadow: true,
       child: child,
     );
   }
@@ -214,25 +189,23 @@ class IosIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final usesBrandGradient = color == null && backgroundColor == null;
+    final usesBrandFill = color == null && backgroundColor == null;
     final foreground =
-        usesBrandGradient ? Colors.white : color ?? context.appPrimary;
+        usesBrandFill ? Colors.white : color ?? context.appPrimary;
+    final fill = usesBrandFill
+        ? context.appAction
+        : backgroundColor ?? foreground.withValues(alpha: 0.12);
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: usesBrandGradient
-            ? null
-            : backgroundColor ?? foreground.withValues(alpha: 0.12),
-        gradient: usesBrandGradient ? context.appPrimaryGradient : null,
         borderRadius: BorderRadius.circular(size * 0.28),
         border: Border.all(
-          color: usesBrandGradient
+          color: usesBrandFill
               ? Colors.white.withValues(alpha: 0.16)
               : foreground.withValues(alpha: 0.10),
         ),
-        boxShadow: usesBrandGradient
+        boxShadow: usesBrandFill
             ? [
                 BoxShadow(
                   color: context.appAction.withValues(alpha: 0.16),
@@ -242,7 +215,14 @@ class IosIconBadge extends StatelessWidget {
               ]
             : null,
       ),
-      child: Icon(icon, color: foreground, size: iconSize),
+      child: CasualTexture(
+        color: fill,
+        tint: fill,
+        opacity: usesBrandFill ? 0.46 : 0.28,
+        textureScale: 0.16,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        child: Center(child: Icon(icon, color: foreground, size: iconSize)),
+      ),
     );
   }
 }
@@ -267,37 +247,41 @@ class IosSegmentedTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: padding,
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: context.appPrimaryContainer.withValues(
-            alpha:
-                Theme.of(context).brightness == Brightness.dark ? 0.58 : 0.72,
-          ),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(
-            color: context.appPrimary.withValues(alpha: 0.12),
-          ),
+      child: CasualTexture(
+        color: context.appPrimaryContainer.withValues(
+          alpha: Theme.of(context).brightness == Brightness.dark ? 0.72 : 0.82,
         ),
-        child: TabBar(
-          controller: controller,
-          tabs: tabs,
-          splashFactory: NoSplash.splashFactory,
-          overlayColor: WidgetStateProperty.all(Colors.transparent),
-          dividerColor: Colors.transparent,
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicator: BoxDecoration(
-            gradient: context.appPrimaryGradient,
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        tint: context.appPrimaryContainer,
+        opacity: Theme.of(context).brightness == Brightness.dark ? 0.30 : 0.38,
+        borderRadius: BorderRadius.circular(11),
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: context.appPrimary.withValues(alpha: 0.12),
+            ),
           ),
-          labelColor: Colors.white,
-          unselectedLabelColor: context.appSecondaryText,
-          labelStyle:
-              const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-          unselectedLabelStyle:
-              const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          child: TabBar(
+            controller: controller,
+            tabs: tabs,
+            splashFactory: NoSplash.splashFactory,
+            overlayColor: WidgetStateProperty.all(Colors.transparent),
+            dividerColor: Colors.transparent,
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: BoxDecoration(
+              color: context.appAction,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+            labelColor: Colors.white,
+            unselectedLabelColor: context.appSecondaryText,
+            labelStyle:
+                const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            unselectedLabelStyle:
+                const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          ),
         ),
       ),
     );
@@ -372,9 +356,9 @@ class IosBottomSafeAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = backgroundColor ?? context.appGroupedSurface;
     return Container(
       decoration: BoxDecoration(
-        color: backgroundColor ?? context.appGroupedSurface,
         border: showTopBorder
             ? Border(top: BorderSide(color: context.appSeparator, width: 1))
             : null,
@@ -388,10 +372,15 @@ class IosBottomSafeAction extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        minimum: padding.resolve(Directionality.of(context)),
-        child: child,
+      child: CasualTexture(
+        color: surface,
+        tint: surface,
+        opacity: Theme.of(context).brightness == Brightness.dark ? 0.38 : 0.46,
+        child: SafeArea(
+          top: false,
+          minimum: padding.resolve(Directionality.of(context)),
+          child: child,
+        ),
       ),
     );
   }
@@ -439,46 +428,55 @@ class IosSheetShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surface = context.appGroupedSurface;
     return Material(
-      color: context.appGroupedSurface,
+      color: Colors.transparent,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       clipBehavior: Clip.antiAlias,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showHandle) ...[
-                const IosModalHandle(),
-                const SizedBox(height: 10),
-              ],
-              if (title != null || leading != null || trailing != null) ...[
-                SizedBox(
-                  height: 44,
-                  child: Row(
-                    children: [
-                      SizedBox(width: 44, child: leading),
-                      Expanded(
-                        child: Text(
-                          title ?? '',
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontSize: 17,
-                                  ),
+      child: CasualTexture(
+        color: surface,
+        tint: surface,
+        opacity: Theme.of(context).brightness == Brightness.dark ? 0.40 : 0.48,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showHandle) ...[
+                  const IosModalHandle(),
+                  const SizedBox(height: 10),
+                ],
+                if (title != null || leading != null || trailing != null) ...[
+                  SizedBox(
+                    height: 44,
+                    child: Row(
+                      children: [
+                        SizedBox(width: 44, child: leading),
+                        Expanded(
+                          child: Text(
+                            title ?? '',
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontSize: 17,
+                                ),
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 44, child: trailing),
-                    ],
+                        SizedBox(width: 44, child: trailing),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
+                ],
+                child,
               ],
-              child,
-            ],
+            ),
           ),
         ),
       ),

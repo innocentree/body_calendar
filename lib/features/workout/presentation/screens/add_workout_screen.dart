@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/casual_texture.dart';
 import '../../../workout/domain/models/exercise.dart';
 
 class AddWorkoutScreen extends StatefulWidget {
@@ -61,18 +62,9 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
         title: Container(
           height: 48,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Theme.of(context).cardTheme.color ??
-                    Theme.of(context).colorScheme.surface,
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
-              ],
-            ),
+            color: context.appGroupedSurface,
             borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.14),
-            ),
+            border: Border.all(color: context.appSeparator),
           ),
           child: TextField(
             controller: _searchController,
@@ -160,51 +152,23 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
                     child: Column(
                       children: [
                         Expanded(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Theme.of(context).cardTheme.color ??
-                                      Theme.of(context).colorScheme.surface,
-                                  Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.12),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.16),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.09),
-                                  blurRadius: 14,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ],
-                            ),
+                          child: CasualTextureSurface(
+                            padding: EdgeInsets.zero,
+                            color: context.appGroupedSurface,
+                            borderRadius: 22,
                             child: Center(
                               child: Container(
                                 width: 44,
                                 height: 44,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  gradient: context.appPrimaryGradient,
+                                  color: context.appPrimaryContainer,
                                   borderRadius: BorderRadius.circular(15),
                                 ),
                                 child: Text(
                                   muscle.substring(0, 1),
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: context.appOnPrimaryContainer,
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -276,38 +240,14 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: context.appPrimaryGradient,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.28),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(78, 48),
-                        elevation: 0,
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: const FittedBox(
-                        child: Text(
-                          '완료',
-                          style: TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
+                  CasualTextureButton(
+                    minimumSize: const Size(78, 48),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 12),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('완료'),
                   ),
                 ],
               ),
@@ -326,19 +266,9 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
           width: 60,
           height: 60,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Theme.of(context).colorScheme.surfaceContainerHighest,
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-              ],
-            ),
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-            ),
+            border: Border.all(color: context.appSeparator),
           ),
           child: Icon(Icons.close,
               color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -363,20 +293,19 @@ class _AddWorkoutScreenState extends State<AddWorkoutScreen> {
       margin: const EdgeInsets.only(right: 8),
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
       decoration: BoxDecoration(
-        color: selected ? null : Colors.transparent,
-        gradient: selected ? context.appPrimaryGradient : null,
+        color: selected ? context.appPrimaryContainer : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: selected
-              ? Colors.white.withValues(alpha: 0.26)
-              : Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
+              ? context.appPrimary.withValues(alpha: 0.48)
+              : context.appSeparator,
         ),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: selected
-              ? Colors.white
+              ? context.appOnPrimaryContainer
               : Theme.of(context).colorScheme.onSurfaceVariant,
           fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
         ),

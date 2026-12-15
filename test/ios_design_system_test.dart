@@ -1,7 +1,9 @@
 import 'package:body_calendar/core/theme/app_colors.dart';
 import 'package:body_calendar/core/theme/app_theme.dart';
+import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:body_calendar/core/widgets/ios_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -16,8 +18,36 @@ void main() {
     );
     expect(
       AppColors.primaryGradientFor(Brightness.light).colors,
-      const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+      const [Color(0xFF526B50), Color(0xFF66704C)],
     );
+  });
+
+  testWidgets('textured floating action stays compact and accessible',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          floatingActionButton: CasualTextureButton(
+            key: const Key('compact-textured-action'),
+            onPressed: () {},
+            child: const Text('운동 추가'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(
+        tester.getSize(find.byKey(const Key('compact-textured-action'))).width,
+        lessThan(220));
+    expect(
+        tester
+            .getSemantics(find.text('운동 추가'))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isTrue);
   });
 
   for (final brightness in Brightness.values) {
@@ -103,34 +133,27 @@ void main() {
       expect(find.byType(IosHeroSurface), findsOneWidget);
       expect(find.byType(IosSegmentedTabBar), findsOneWidget);
 
-      final hero = tester.widget<Container>(
-        find
-            .descendant(
-              of: find.byType(IosHeroSurface),
-              matching: find.byType(Container),
-            )
-            .first,
+      expect(
+        find.descendant(
+          of: find.byType(IosHeroSurface),
+          matching: find.byType(CasualTexture),
+        ),
+        findsOneWidget,
       );
-      final decoration = hero.decoration! as BoxDecoration;
-      expect(decoration.gradient, isA<LinearGradient>());
-
-      final iconBadge = tester.widget<Container>(
-        find
-            .descendant(
-              of: find.byType(IosIconBadge).first,
-              matching: find.byType(Container),
-            )
-            .first,
+      expect(
+        find.descendant(
+          of: find.byType(IosIconBadge).first,
+          matching: find.byType(CasualTexture),
+        ),
+        findsOneWidget,
       );
-      final iconBadgeDecoration = iconBadge.decoration! as BoxDecoration;
-      expect(iconBadgeDecoration.gradient, isA<LinearGradient>());
     });
   }
 
   test('dark palette has visible tonal separation', () {
     expect(AppColors.backgroundDark, isNot(AppColors.groupedSurfaceDark));
     expect(AppColors.groupedSurfaceDark, isNot(AppColors.elevatedSurfaceDark));
-    expect(AppColors.primaryDark, const Color(0xFFB6A3FF));
+    expect(AppColors.primaryDark, const Color(0xFFBACAAE));
   });
 
   test('primary actions and text retain accessible contrast', () {
@@ -203,12 +226,12 @@ void main() {
     expect(light.backgroundColor!.resolve({}), AppColors.actionLight);
     expect(
       light.backgroundColor!.resolve({WidgetState.pressed}),
-      AppColors.secondary,
+      const Color(0xFF3D533F),
     );
     expect(dark.backgroundColor!.resolve({}), AppColors.actionDark);
     expect(
       dark.backgroundColor!.resolve({WidgetState.pressed}),
-      const Color(0xFF5E46CF),
+      const Color(0xFF354638),
     );
     expect(
       light.backgroundColor!.resolve({WidgetState.disabled}),
@@ -218,6 +241,105 @@ void main() {
       dark.backgroundColor!.resolve({WidgetState.disabled}),
       isNot(AppColors.actionDark),
     );
+  });
+
+  testWidgets('paper texture mirrors without changing density by surface size',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Row(
+          children: [
+            SizedBox(
+              width: 80,
+              height: 80,
+              child: CasualTexture(
+                color: AppColors.groupedSurfaceLight,
+                child: SizedBox.expand(),
+              ),
+            ),
+            SizedBox(
+              width: 160,
+              height: 80,
+              child: CasualTexture(
+                color: AppColors.groupedSurfaceLight,
+                child: SizedBox.expand(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final painters = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((widget) => widget.painter)
+        .whereType<CasualTexturePainter>()
+        .toList();
+    expect(painters, hasLength(2));
+    expect(painters.map((painter) => painter.textureScale).toSet(), {0.18});
+    expect(
+      CasualTexturePainter.horizontalTileMode,
+      TileMode.mirror,
+    );
+    expect(CasualTexturePainter.verticalTileMode, TileMode.mirror);
+  });
+
+  testWidgets('textured action keeps pressed, disabled, and destructive states',
+      (tester) async {
+    var presses = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: Column(
+            children: [
+              CasualTextureButton(
+                key: const Key('textured-action'),
+                onPressed: () => presses++,
+                child: const Text('저장'),
+              ),
+              const CasualTextureButton(
+                key: Key('disabled-textured-action'),
+                onPressed: null,
+                child: Text('사용 안 함'),
+              ),
+              CasualTextureButton(
+                key: const Key('destructive-textured-action'),
+                onPressed: () {},
+                isDestructive: true,
+                child: const Text('삭제'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    CasualTexture textureOf(String key) => tester.widget<CasualTexture>(
+          find
+              .descendant(
+                of: find.byKey(Key(key)),
+                matching: find.byType(CasualTexture),
+              )
+              .first,
+        );
+
+    expect(textureOf('textured-action').color, AppColors.actionLight);
+    expect(textureOf('disabled-textured-action').color,
+        isNot(AppColors.actionLight));
+    expect(textureOf('destructive-textured-action').color, AppColors.error);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('textured-action'))),
+    );
+    await tester.pump();
+    expect(textureOf('textured-action').color, isNot(AppColors.actionLight));
+    await gesture.up();
+    await tester.pump();
+    expect(presses, 1);
   });
 
   for (final brightness in Brightness.values) {

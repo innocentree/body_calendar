@@ -13,9 +13,15 @@ import '../../domain/repositories/exercise_repository.dart';
 import 'dart:async';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/exercise_statistics_popup.dart';
+import '../../../../core/widgets/casual_texture.dart';
 import '../../../../core/widgets/horizontal_dial_picker.dart';
 import '../../../../core/widgets/ios_widgets.dart';
 
+Color _detailAccent(BuildContext context) =>
+    Theme.of(context).colorScheme.primary;
+Color _detailAction(BuildContext context) => context.appAction;
+Color _detailOnAccent(BuildContext context) =>
+    Theme.of(context).colorScheme.onPrimary;
 Color _detailBorderColor(BuildContext context) =>
     Theme.of(context).colorScheme.outlineVariant;
 Color _detailSurface(BuildContext context) =>
@@ -51,14 +57,15 @@ class ExerciseRestActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.all(Radius.circular(28));
-    final colorScheme = Theme.of(context).colorScheme;
+    final accent = _detailAccent(context);
+    final foreground = isRunning ? Colors.white : accent;
     final progress = initialDuration > 0
         ? (duration / initialDuration).clamp(0.0, 1.0)
         : 0.0;
 
     return Material(
       key: const ValueKey('exercise-rest-action-pill'),
-      color: colorScheme.surfaceContainerHighest,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -76,18 +83,23 @@ class ExerciseRestActionPill extends StatelessWidget {
                     ? const ValueKey('exercise-rest-running-background')
                     : null,
                 decoration: BoxDecoration(
-                  gradient: isRunning
-                      ? context.appPrimaryGradient
-                      : LinearGradient(
-                          colors: [
-                            colorScheme.primary.withValues(alpha: 0.08),
-                            colorScheme.tertiary.withValues(alpha: 0.05),
-                          ],
-                        ),
+                  color: isRunning ? null : _detailSoftSurface(context),
+                  gradient: isRunning ? context.appPrimaryGradient : null,
                   border: Border.all(
-                    color: colorScheme.primary.withValues(alpha: 0.28),
+                    color: isRunning ? accent : _detailBorderColor(context),
                   ),
                   borderRadius: radius,
+                ),
+              ),
+              IgnorePointer(
+                child: CasualTexture(
+                  color: Colors.transparent,
+                  tint: isRunning
+                      ? _detailAction(context)
+                      : _detailSoftSurface(context),
+                  opacity: isRunning ? 0.16 : 0.42,
+                  borderRadius: radius,
+                  child: const SizedBox.expand(),
                 ),
               ),
               if (isRunning)
@@ -118,25 +130,23 @@ class ExerciseRestActionPill extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isRunning) ...[
-                        const Icon(Icons.timer_rounded,
-                            color: Colors.white, size: 20),
+                        Icon(Icons.timer_rounded, color: foreground, size: 20),
                         const SizedBox(width: 7),
                         Text(
                           _formatExerciseDuration(duration),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: foreground,
                           ),
                         ),
                         const SizedBox(width: 14),
-                        const Icon(Icons.skip_next_rounded,
-                            color: Colors.white),
+                        Icon(Icons.skip_next_rounded, color: foreground),
                         const SizedBox(width: 4),
                         Text(
                           '휴식 완료',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: foreground,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -145,7 +155,7 @@ class ExerciseRestActionPill extends StatelessWidget {
                           allCompleted
                               ? Icons.verified_rounded
                               : Icons.done_all_rounded,
-                          color: colorScheme.primary,
+                          color: accent,
                           size: 21,
                         ),
                         const SizedBox(width: 8),
@@ -156,7 +166,7 @@ class ExerciseRestActionPill extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: colorScheme.primary,
+                            color: accent,
                           ),
                         ),
                       ],
@@ -1372,50 +1382,23 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   itemCount: _sets.length,
                   itemBuilder: (context, index) {
                     final set = _sets[index];
-                    return Container(
+                    return CasualTextureSurface(
                       key: ObjectKey(_tileControllers[index]),
                       margin: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: index == _currentSetIndex
-                            ? null
-                            : Theme.of(context).colorScheme.surface,
-                        gradient: index == _currentSetIndex
-                            ? LinearGradient(
-                                colors: [
-                                  Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.10),
-                                  Theme.of(context)
-                                      .colorScheme
-                                      .tertiary
-                                      .withValues(alpha: 0.05),
-                                ],
-                              )
-                            : null,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? 0.20
-                                  : 0.06,
-                            ),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                        border: index == _currentSetIndex
-                            ? Border.all(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.45),
-                                width: 1)
-                            : null,
-                      ),
+                      padding: EdgeInsets.zero,
+                      color: index == _currentSetIndex
+                          ? _detailSoftSurface(context)
+                          : _detailSurface(context),
+                      tint: index == _currentSetIndex
+                          ? _detailAccent(context)
+                          : _detailSurface(context),
+                      textureOpacity: index == _currentSetIndex ? 0.30 : 0.40,
+                      borderRadius: 18,
+                      borderColor: index == _currentSetIndex
+                          ? _detailAccent(context)
+                          : _detailBorderColor(context),
+                      showShadow: false,
                       child: Theme(
                         data: Theme.of(context).copyWith(
                           dividerColor: Colors.transparent,
@@ -1432,29 +1415,21 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           ),
                           iconButtonTheme: IconButtonThemeData(
                             style: IconButton.styleFrom(
-                              foregroundColor:
-                                  Theme.of(context).colorScheme.primary,
-                              backgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.10),
+                              foregroundColor: _detailAccent(context),
+                              backgroundColor: _detailAccent(context)
+                                  .withValues(alpha: 0.09),
                               shape: CircleBorder(
                                 side: BorderSide(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.20),
+                                  color: _detailAccent(context)
+                                      .withValues(alpha: 0.28),
                                 ),
                               ),
                             ),
                           ),
                           textButtonTheme: TextButtonThemeData(
                             style: TextButton.styleFrom(
-                              foregroundColor:
-                                  Theme.of(context).colorScheme.primary,
-                              backgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .primary
+                              foregroundColor: _detailAccent(context),
+                              backgroundColor: _detailAccent(context)
                                   .withValues(alpha: 0.08),
                               shape: const StadiumBorder(),
                             ),
@@ -1465,7 +1440,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           backgroundColor: Colors.transparent,
                           collapsedBackgroundColor: Colors.transparent,
                           collapsedIconColor: Theme.of(context).iconTheme.color,
-                          iconColor: Theme.of(context).colorScheme.primary,
+                          iconColor: _detailAccent(context),
                           onExpansionChanged: (expanded) {
                             if (expanded) {
                               for (int i = 0;
@@ -1482,22 +1457,19 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold)),
                             backgroundColor: set.isCompleted
-                                ? Theme.of(context)
-                                    .colorScheme
-                                    .primary
-                                    .withValues(alpha: 0.8)
+                                ? _detailAccent(context)
                                 : index == _currentSetIndex
-                                    ? Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.55)
+                                    ? _detailAccent(context)
+                                        .withValues(alpha: 0.16)
+                                    : _detailSoftSurface(context),
+                            foregroundColor: set.isCompleted
+                                ? _detailOnAccent(context)
+                                : index == _currentSetIndex
+                                    ? _detailAccent(context)
                                     : Theme.of(context)
-                                        .dividerColor
-                                        .withValues(alpha: 0.7),
-                            foregroundColor: set.isCompleted ||
-                                    index == _currentSetIndex
-                                ? Colors.white
-                                : Theme.of(context).textTheme.bodyLarge?.color,
+                                        .textTheme
+                                        .bodyLarge
+                                        ?.color,
                           ),
                           title: Text(
                             _exercise?.needsWeight ?? true
@@ -2485,14 +2457,14 @@ class _DetailGradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: context.appPrimaryGradient,
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: CasualTexture(
+        color: _detailAction(context),
+        tint: _detailAction(context),
+        opacity: 0.40,
         borderRadius: BorderRadius.circular(18),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 52,
         child: FilledButton.icon(
           onPressed: onPressed,
           style: FilledButton.styleFrom(
@@ -2502,6 +2474,9 @@ class _DetailGradientButton extends StatelessWidget {
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             shape: RoundedRectangleBorder(
+              side: BorderSide(
+                color: Colors.white.withValues(alpha: 0.14),
+              ),
               borderRadius: BorderRadius.circular(18),
             ),
           ),

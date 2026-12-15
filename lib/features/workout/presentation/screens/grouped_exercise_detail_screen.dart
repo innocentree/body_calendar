@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:body_calendar/core/theme/app_colors.dart';
+import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:body_calendar/core/widgets/horizontal_dial_picker.dart';
 import 'package:body_calendar/core/widgets/ios_widgets.dart';
-import 'package:body_calendar/core/theme/app_colors.dart';
 import 'package:body_calendar/features/cloud_sync/data/services/cloud_sync_service.dart';
 import 'package:body_calendar/features/timer/bloc/timer_bloc.dart';
 import 'package:body_calendar/features/timer/presentation/rest_timer_cue_player.dart';
@@ -23,8 +24,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Color _detailSuccessColor(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF6EE7A8)
-        : const Color(0xFF147A45);
+        ? const Color(0xFFAFC2AA)
+        : const Color(0xFF3F694A);
+Color _detailAccent(BuildContext context) =>
+    Theme.of(context).colorScheme.primary;
+Color _detailAction(BuildContext context) => context.appAction;
+Color _detailOnAccent(BuildContext context) =>
+    Theme.of(context).colorScheme.onPrimary;
+Color _detailBorderColor(BuildContext context) =>
+    Theme.of(context).colorScheme.outlineVariant;
+Color _detailSurface(BuildContext context) =>
+    Theme.of(context).colorScheme.surface;
+Color _detailSoftSurface(BuildContext context) =>
+    Theme.of(context).colorScheme.surfaceContainerHighest;
+Color _detailDangerColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFE4A59B)
+        : const Color(0xFF984E43);
 
 class GroupedExerciseDetailScreen extends StatefulWidget {
   final List<WorkoutRecord> workouts;
@@ -798,12 +814,13 @@ class _GroupedExerciseDetailScreenState
   }
 
   Widget _buildExerciseStatisticsSection(Color accent) {
-    return Container(
+    return CasualTextureSurface(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      color: _detailSurface(context),
+      tint: _detailSurface(context),
+      textureOpacity: 0.40,
+      borderRadius: 18,
+      borderColor: _detailBorderColor(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -853,6 +870,9 @@ class _GroupedExerciseDetailScreenState
                         decoration: BoxDecoration(
                           color: accent.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.26),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Row(
@@ -1169,11 +1189,12 @@ class _GroupedExerciseDetailScreenState
             onPressed: () => _removeRound(roundIndex),
             tooltip: '라운드 삭제',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            color: Colors.redAccent,
+            color: _detailDangerColor(context),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.redAccent.withValues(alpha: 0.10),
+              backgroundColor:
+                  _detailDangerColor(context).withValues(alpha: 0.08),
               side: BorderSide(
-                color: Colors.redAccent.withValues(alpha: 0.24),
+                color: _detailDangerColor(context).withValues(alpha: 0.28),
               ),
             ),
             icon: const Icon(Icons.delete_outline),
@@ -1197,31 +1218,18 @@ class _GroupedExerciseDetailScreenState
           )
         : null;
 
-    return Container(
+    return CasualTextureSurface(
       key: ValueKey('round-container-$roundIndex'),
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color:
-            isCurrent || isResting ? null : Theme.of(context).cardTheme.color,
-        gradient: isCurrent || isResting
-            ? LinearGradient(
-                colors: [
-                  accent.withValues(alpha: 0.12),
-                  Theme.of(context)
-                      .colorScheme
-                      .tertiary
-                      .withValues(alpha: 0.06),
-                ],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isCurrent || isResting
-              ? accent.withValues(alpha: 0.75)
-              : Theme.of(context).dividerColor,
-        ),
-      ),
+      color: isCurrent || isResting
+          ? _detailSoftSurface(context)
+          : _detailSurface(context),
+      tint: isCurrent || isResting ? accent : _detailSurface(context),
+      textureOpacity: isCurrent || isResting ? 0.30 : 0.40,
+      borderRadius: 20,
+      borderColor:
+          isCurrent || isResting ? accent : _detailBorderColor(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1281,7 +1289,7 @@ class _GroupedExerciseDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    const accent = workoutGroupAccentColor;
+    final accent = _detailAccent(context);
     final groupLabel = workoutGroupDisplayLabel(_workouts.first.groupType);
     final badge = _workouts.first.groupLabel == null
         ? ''
@@ -1331,36 +1339,30 @@ class _GroupedExerciseDetailScreenState
             _restTimerCuePlayer.handleState(state);
           }
         },
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: context.appPrimaryGradient,
-            borderRadius: BorderRadius.circular(useCompactLayout ? 18 : 20),
+        child: Tooltip(
+          message: '라운드 추가',
+          child: CasualTextureButton(
+            key: const ValueKey('add-round'),
+            onPressed: _isLoading ? null : _addRound,
+            backgroundColor: _detailAction(context),
+            foregroundColor: Colors.white,
+            minimumSize: Size(useCompactLayout ? 56 : 120, 56),
+            padding: EdgeInsets.symmetric(
+              horizontal: useCompactLayout ? 0 : 18,
+            ),
+            borderRadius: useCompactLayout ? 18 : 20,
+            textureOpacity: 0.40,
+            child: useCompactLayout
+                ? const Icon(Icons.add)
+                : const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.add),
+                      SizedBox(width: 8),
+                      Text('라운드 추가'),
+                    ],
+                  ),
           ),
-          child: useCompactLayout
-              ? FloatingActionButton(
-                  key: const ValueKey('add-round'),
-                  onPressed: _isLoading ? null : _addRound,
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  tooltip: '라운드 추가',
-                  child: const Icon(Icons.add),
-                )
-              : FloatingActionButton.extended(
-                  key: const ValueKey('add-round'),
-                  onPressed: _isLoading ? null : _addRound,
-                  backgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  icon: const Icon(Icons.add),
-                  label: const Text('라운드 추가'),
-                ),
         ),
       ),
       body: _isLoading
@@ -1500,7 +1502,6 @@ class _GroupedExerciseDetailScreenState
                           } else if (_completedRoundCount == roundCount) {
                             child = _RoundCompletedIndicator(
                               key: const ValueKey('header-round-completed'),
-                              accent: accent,
                             );
                           } else {
                             final currentRoundIndex = _currentRoundIndex;
@@ -1683,13 +1684,14 @@ class _ExerciseRoundCard extends StatelessWidget {
     final needsWeight = exercise?.needsWeight ?? true;
     return SizedBox(
       width: double.infinity,
-      child: Container(
+      child: CasualTextureSurface(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(18),
-        ),
+        color: _detailSoftSurface(context),
+        tint: _detailSoftSurface(context),
+        textureOpacity: 0.38,
+        borderRadius: 18,
+        borderColor: _detailBorderColor(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1788,11 +1790,11 @@ class _GroupGradientAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: context.appPrimaryGradient,
-        borderRadius: BorderRadius.circular(18),
-      ),
+    return CasualTexture(
+      color: _detailAction(context),
+      tint: _detailAction(context),
+      opacity: 0.40,
+      borderRadius: BorderRadius.circular(18),
       child: FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
@@ -1803,6 +1805,9 @@ class _GroupGradientAction extends StatelessWidget {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: _detailOnAccent(context).withValues(alpha: 0.14),
+            ),
             borderRadius: BorderRadius.circular(18),
           ),
         ),
@@ -1844,9 +1849,9 @@ class _AdjustChip extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: _detailSurface(context),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: scheme.outlineVariant),
+        border: Border.all(color: _detailBorderColor(context)),
       ),
       child: Row(
         children: [
@@ -1871,10 +1876,10 @@ class _AdjustChip extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Material(
-              color: scheme.primary.withValues(alpha: 0.08),
+              color: _detailAccent(context).withValues(alpha: 0.09),
               shape: StadiumBorder(
                 side: BorderSide(
-                  color: scheme.primary.withValues(alpha: 0.20),
+                  color: _detailAccent(context).withValues(alpha: 0.28),
                 ),
               ),
               clipBehavior: Clip.antiAlias,
@@ -1890,7 +1895,7 @@ class _AdjustChip extends StatelessWidget {
                         value,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: scheme.primary,
+                          color: _detailAccent(context),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -1932,12 +1937,14 @@ class _AdjustIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        foregroundColor: scheme.primary,
+        foregroundColor: _detailAccent(context),
         disabledForegroundColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-        backgroundColor: scheme.primary.withValues(alpha: 0.10),
+        backgroundColor: _detailAccent(context).withValues(alpha: 0.09),
         disabledBackgroundColor:
             scheme.onSurfaceVariant.withValues(alpha: 0.06),
-        side: BorderSide(color: scheme.primary.withValues(alpha: 0.22)),
+        side: BorderSide(
+          color: _detailAccent(context).withValues(alpha: 0.28),
+        ),
       ),
       icon: Icon(icon, size: 21),
     );
@@ -1983,12 +1990,13 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CasualTextureSurface(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+      color: _detailSurface(context),
+      tint: _detailSurface(context),
+      textureOpacity: 0.40,
+      borderRadius: 18,
+      borderColor: _detailBorderColor(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2050,114 +2058,109 @@ class _InlineRoundRestTimer extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: radius,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              accent.withValues(alpha: 0.10),
-              scheme.tertiary.withValues(alpha: 0.07),
-            ],
+      child: CasualTexture(
+        color: _detailSoftSurface(context),
+        tint: _detailSoftSurface(context),
+        opacity: 0.30,
+        borderRadius: radius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: accent.withValues(alpha: 0.52)),
           ),
-          borderRadius: radius,
-          border: Border.all(color: accent.withValues(alpha: 0.35)),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                key: const ValueKey('round-timer-gauge'),
-                widthFactor: progress.clamp(0.0, 1.0),
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        accent.withValues(alpha: 0.28),
-                        scheme.tertiary.withValues(alpha: 0.22),
-                      ],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  key: const ValueKey('round-timer-gauge'),
+                  widthFactor: progress.clamp(0.0, 1.0),
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
                     ),
                   ),
                 ),
               ),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final showTimerIcon = constraints.maxWidth >= 150;
-                return Padding(
-                  padding: const EdgeInsets.only(left: 8, right: 2),
-                  child: Row(
-                    children: [
-                      if (showTimerIcon) ...[
-                        Icon(
-                          isPaused
-                              ? Icons.timer_off_outlined
-                              : Icons.timer_outlined,
-                          color: accent,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            remainingText,
-                            maxLines: 1,
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final showTimerIcon = constraints.maxWidth >= 150;
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 8, right: 2),
+                    child: Row(
+                      children: [
+                        if (showTimerIcon) ...[
+                          Icon(
+                            isPaused
+                                ? Icons.timer_off_outlined
+                                : Icons.timer_outlined,
+                            color: scheme.onSurface,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              remainingText,
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: scheme.onSurface,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('round-timer-pause-resume'),
-                        tooltip: isPaused ? '재개' : '일시정지',
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(
-                            width: 32, height: 44),
-                        padding: EdgeInsets.zero,
-                        onPressed: onPauseResume,
-                        style: IconButton.styleFrom(
-                          backgroundColor: accent.withValues(alpha: 0.12),
-                          side: BorderSide(
-                            color: accent.withValues(alpha: 0.24),
+                        IconButton(
+                          key: const ValueKey('round-timer-pause-resume'),
+                          tooltip: isPaused ? '재개' : '일시정지',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 32, height: 44),
+                          padding: EdgeInsets.zero,
+                          onPressed: onPauseResume,
+                          style: IconButton.styleFrom(
+                            backgroundColor: accent.withValues(alpha: 0.12),
+                            side: BorderSide(
+                              color: accent.withValues(alpha: 0.24),
+                            ),
+                          ),
+                          icon: Icon(
+                            isPaused
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                            color: scheme.onSurface,
                           ),
                         ),
-                        icon: Icon(
-                          isPaused
-                              ? Icons.play_arrow_rounded
-                              : Icons.pause_rounded,
-                          color: accent,
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey('round-timer-reset'),
-                        tooltip: '휴식 종료',
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(
-                            width: 32, height: 44),
-                        padding: EdgeInsets.zero,
-                        onPressed: onReset,
-                        style: IconButton.styleFrom(
-                          foregroundColor: scheme.onSurface,
-                          backgroundColor:
-                              scheme.surface.withValues(alpha: 0.72),
-                          side: BorderSide(
-                            color: scheme.outlineVariant,
+                        IconButton(
+                          key: const ValueKey('round-timer-reset'),
+                          tooltip: '휴식 종료',
+                          visualDensity: VisualDensity.compact,
+                          constraints: const BoxConstraints.tightFor(
+                              width: 32, height: 44),
+                          padding: EdgeInsets.zero,
+                          onPressed: onReset,
+                          style: IconButton.styleFrom(
+                            foregroundColor: scheme.onSurface,
+                            backgroundColor:
+                                scheme.surface.withValues(alpha: 0.72),
+                            side: BorderSide(
+                              color: scheme.outlineVariant,
+                            ),
                           ),
+                          icon: const Icon(Icons.close_rounded, size: 20),
                         ),
-                        icon: const Icon(Icons.close_rounded, size: 20),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -2165,38 +2168,36 @@ class _InlineRoundRestTimer extends StatelessWidget {
 }
 
 class _RoundCompletedIndicator extends StatelessWidget {
-  final Color accent;
-
-  const _RoundCompletedIndicator({super.key, required this.accent});
+  const _RoundCompletedIndicator({super.key});
 
   @override
   Widget build(BuildContext context) {
     final success = _detailSuccessColor(context);
-    return Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            success.withValues(alpha: 0.14),
-            accent.withValues(alpha: 0.08),
+    return CasualTexture(
+      color: _detailSoftSurface(context),
+      tint: success,
+      opacity: 0.28,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: success.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_rounded, color: success, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              '라운드 완료',
+              style: TextStyle(
+                color: success,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: success.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.check_rounded, color: success, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            '라운드 완료',
-            style: TextStyle(
-              color: success,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -11,12 +11,9 @@ import '../../../workout/presentation/screens/statistics_screen.dart';
 import 'dart:async';
 import 'package:body_calendar/features/calendar/presentation/widgets/rest_fab_overlay.dart';
 import 'package:body_calendar/core/widgets/ios_widgets.dart';
+import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-
-const _calendarBorderColor = AppColors.separatorDark;
-const _calendarMutedSurface = AppColors.surfaceDark;
-const _calendarSoftSurface = AppColors.customSurface;
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -377,32 +374,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? null : Colors.transparent,
-          gradient: isSelected ? context.appPrimaryGradient : null,
+          color: isSelected ? context.appPrimaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.30)
-                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                ? context.appPrimary.withValues(alpha: 0.46)
+                : context.appSeparator,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.28),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-              : null,
         ),
         child: Text(
           text,
           style: TextStyle(
             color: isSelected
-                ? Colors.white
+                ? context.appOnPrimaryContainer
                 : Theme.of(context)
                     .textTheme
                     .bodyMedium
@@ -427,12 +411,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ? Theme.of(context).cardTheme.color?.withValues(alpha: 0.82)
         : Colors.transparent;
     final borderColor = isSelected
-        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.28)
+        ? context.appPrimary.withValues(alpha: 0.62)
         : (isToday
-            ? _calendarBorderColor
-            : _calendarBorderColor.withValues(alpha: 0.72));
+            ? context.appSeparator
+            : context.appSeparator.withValues(alpha: 0.72));
     final textColor = isSelected
-        ? Colors.white
+        ? context.appOnPrimaryContainer
         : isToday
             ? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white
             : Theme.of(context)
@@ -447,22 +431,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: isSelected ? null : backgroundColor,
-        gradient: isSelected ? context.appPrimaryGradient : null,
+        color: isSelected ? context.appPrimaryContainer : backgroundColor,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: borderColor, width: 1),
-        boxShadow: isSelected
-            ? [
-                BoxShadow(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.24),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
-                ),
-              ]
-            : null,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -543,8 +514,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   )
                 : null;
 
-    final Color markerColor =
-        isSelected ? Colors.white : theme.colorScheme.primary;
+    final Color markerColor = theme.colorScheme.primary;
 
     return Center(
       child: SizedBox(
@@ -661,11 +631,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? context.appGroupedSurface
-                                        .withValues(alpha: 0.72)
-                                    : Colors.white.withValues(alpha: 0.72),
+                            color: context.appGroupedSurface,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
@@ -683,38 +649,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
+                  child: CasualTextureSurface(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                    decoration: BoxDecoration(
-                      color: context.appGroupedSurface,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.16),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha:
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? 0.36
-                                    : 0.11,
-                          ),
-                          blurRadius: 30,
-                          offset: const Offset(0, 13),
-                        ),
-                        BoxShadow(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.08),
-                          blurRadius: 18,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
+                    color: context.appGroupedSurface,
+                    borderRadius: 28,
                     child: TableCalendar(
                       locale: 'ko_KR',
                       firstDay: DateTime.utc(2020, 1, 1),
@@ -749,8 +687,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           color: Theme.of(context).colorScheme.primary,
                           shape: BoxShape.circle,
                         ),
-                        selectedTextStyle: const TextStyle(
-                          color: Colors.white,
+                        selectedTextStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                         todayDecoration: BoxDecoration(
@@ -795,10 +733,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         leftChevronIcon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? context.appElevatedSurface
-                                    : Colors.white.withValues(alpha: 0.72),
+                            color: context.appElevatedSurface,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
@@ -810,10 +745,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         rightChevronIcon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? context.appElevatedSurface
-                                    : Colors.white.withValues(alpha: 0.72),
+                            color: context.appElevatedSurface,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
@@ -901,34 +833,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                           children: _getEventsForDay(_selectedDay!).isEmpty
                               ? [
-                                  Container(
+                                  CasualTextureSurface(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 24,
                                       vertical: 28,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: context.appGroupedSurface,
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary
-                                            .withValues(alpha: 0.14),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha:
-                                                Theme.of(context).brightness ==
-                                                        Brightness.dark
-                                                    ? 0.30
-                                                    : 0.09,
-                                          ),
-                                          blurRadius: 18,
-                                          offset: const Offset(0, 7),
-                                        ),
-                                      ],
-                                    ),
+                                    color: context.appGroupedSurface,
+                                    borderRadius: 24,
                                     child: Column(
                                       children: [
                                         Icon(
@@ -972,39 +883,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       name.hashCode %
                                           AppColors.chartColors.length];
 
-                                  return Container(
+                                  return CasualTextureSurface(
                                     margin: const EdgeInsets.only(bottom: 12),
-                                    decoration: BoxDecoration(
-                                      color: context.appGroupedSurface,
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          context.appGroupedSurface,
-                                          Theme.of(context)
-                                              .colorScheme
-                                              .primary
-                                              .withValues(alpha: 0.055),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(22),
-                                      border: Border.all(
-                                        color: accent.withValues(alpha: 0.24),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha:
-                                                Theme.of(context).brightness ==
-                                                        Brightness.dark
-                                                    ? 0.30
-                                                    : 0.09,
-                                          ),
-                                          blurRadius: 18,
-                                          offset: const Offset(0, 7),
-                                        ),
-                                      ],
-                                    ),
+                                    padding: EdgeInsets.zero,
+                                    color: context.appGroupedSurface,
+                                    borderRadius: 22,
+                                    borderColor: accent.withValues(alpha: 0.24),
                                     child: Material(
                                       color: Colors.transparent,
                                       child: InkWell(
@@ -1020,16 +904,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                 decoration: BoxDecoration(
                                                   color: accent.withValues(
                                                       alpha: 0.16),
-                                                  gradient: LinearGradient(
-                                                    begin: Alignment.topLeft,
-                                                    end: Alignment.bottomRight,
-                                                    colors: [
-                                                      accent.withValues(
-                                                          alpha: 0.24),
-                                                      accent.withValues(
-                                                          alpha: 0.10),
-                                                    ],
-                                                  ),
                                                   borderRadius:
                                                       BorderRadius.circular(15),
                                                   border: Border.all(
@@ -1125,35 +999,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ],
             ),
           ),
-          floatingActionButton: Container(
-            decoration: BoxDecoration(
-              gradient: context.appPrimaryGradient,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.28),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.34),
-                  blurRadius: 22,
-                  offset: const Offset(0, 9),
-                ),
-              ],
-            ),
-            child: FloatingActionButton.extended(
-              heroTag: 'calendar-add-workout',
-              elevation: 0,
-              highlightElevation: 0,
-              backgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
+          floatingActionButton: Hero(
+            tag: 'calendar-add-workout',
+            child: CasualTextureButton(
               onPressed: _openWorkoutScreen,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                '운동 추가',
-                style: TextStyle(fontWeight: FontWeight.w800),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_rounded),
+                  SizedBox(width: 8),
+                  Text('운동 추가'),
+                ],
               ),
             ),
           ),
@@ -1162,46 +1018,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
           Positioned(
             left: 20,
             bottom: MediaQuery.of(context).padding.bottom + 84,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    _focusedDay = DateTime.now();
-                    _selectedDay = DateTime.now();
-                  });
-                },
-                borderRadius: BorderRadius.circular(30),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: context.appPrimaryGradient,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.28),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.today,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '오늘로 이동',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            child: CasualTextureButton(
+              onPressed: () {
+                setState(() {
+                  _focusedDay = DateTime.now();
+                  _selectedDay = DateTime.now();
+                });
+              },
+              backgroundColor: context.appPrimaryContainer,
+              foregroundColor: context.appOnPrimaryContainer,
+              minimumSize: const Size(0, 44),
+              borderRadius: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.today, size: 18),
+                  SizedBox(width: 8),
+                  Text('오늘로 이동'),
+                ],
               ),
             ),
           ),

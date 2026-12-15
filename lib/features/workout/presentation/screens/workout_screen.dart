@@ -19,45 +19,11 @@ import 'package:body_calendar/features/calendar/presentation/widgets/rest_fab_ov
 import 'package:body_calendar/features/profile/profile_feature.dart';
 import 'package:body_calendar/features/workout/presentation/screens/load_routine_screen.dart';
 import 'package:body_calendar/core/widgets/ios_widgets.dart';
+import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:body_calendar/core/theme/app_colors.dart';
 
-Color _workoutSurface(BuildContext context) =>
-    Theme.of(context).colorScheme.surface;
 Color _workoutSoftSurface(BuildContext context) =>
     Theme.of(context).colorScheme.surfaceContainerHighest;
-LinearGradient _workoutCardGradient(
-  BuildContext context, {
-  Color? accent,
-}) {
-  final glow = accent ?? Theme.of(context).colorScheme.primary;
-  return LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      _workoutSurface(context),
-      glow.withValues(
-        alpha: Theme.of(context).brightness == Brightness.dark ? 0.11 : 0.055,
-      ),
-    ],
-  );
-}
-
-List<BoxShadow> _workoutCardShadow(BuildContext context) => [
-      BoxShadow(
-        color: Colors.black.withValues(
-          alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.10,
-        ),
-        blurRadius: 22,
-        offset: const Offset(0, 8),
-      ),
-      BoxShadow(
-        color: Colors.white.withValues(
-          alpha: Theme.of(context).brightness == Brightness.dark ? 0.025 : 0.8,
-        ),
-        blurRadius: 2,
-        offset: const Offset(0, -1),
-      ),
-    ];
 
 class WorkoutListEntry {
   final WorkoutRecord? workout;
@@ -611,25 +577,11 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 14, vertical: 12),
                                         decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              _workoutSoftSurface(context),
-                                              Theme.of(context)
-                                                  .colorScheme
-                                                  .primary
-                                                  .withValues(alpha: 0.08),
-                                            ],
-                                          ),
+                                          color: _workoutSoftSurface(context),
                                           borderRadius:
                                               BorderRadius.circular(16),
                                           border: Border.all(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                                .withValues(alpha: 0.10),
-                                          ),
+                                              color: context.appSeparator),
                                         ),
                                         child: Column(
                                           crossAxisAlignment:
@@ -710,23 +662,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                       width: 72,
                                       height: 72,
                                       decoration: BoxDecoration(
-                                        gradient: context.appPrimaryGradient,
+                                        color: context.appPrimaryContainer,
                                         borderRadius: BorderRadius.circular(24),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                                .withValues(alpha: 0.24),
-                                            blurRadius: 18,
-                                            offset: const Offset(0, 7),
-                                          ),
-                                        ],
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.fitness_center_rounded,
                                         size: 30,
-                                        color: Colors.white,
+                                        color: context.appOnPrimaryContainer,
                                       ),
                                     ),
                                     const SizedBox(height: 20),
@@ -844,35 +786,17 @@ class _WorkoutScreenState extends State<WorkoutScreen>
               }
             },
           ),
-          floatingActionButton: Container(
-            decoration: BoxDecoration(
-              gradient: context.appPrimaryGradient,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.28),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.34),
-                  blurRadius: 22,
-                  offset: const Offset(0, 9),
-                ),
-              ],
-            ),
-            child: FloatingActionButton.extended(
-              heroTag: 'workout-add-exercise',
-              elevation: 0,
-              highlightElevation: 0,
-              backgroundColor: Colors.transparent,
-              foregroundColor: Colors.white,
+          floatingActionButton: Hero(
+            tag: 'workout-add-exercise',
+            child: CasualTextureButton(
               onPressed: _addWorkout,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text(
-                '운동 추가',
-                style: TextStyle(fontWeight: FontWeight.w800),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_rounded),
+                  SizedBox(width: 8),
+                  Text('운동 추가'),
+                ],
               ),
             ),
           ),
@@ -1028,23 +952,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              _workoutSoftSurface(context),
-              color.withValues(alpha: 0.09),
-            ],
-          ),
+          color: context.appGroupedSurface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: color.withValues(alpha: 0.16)),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.10),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -1052,21 +962,10 @@ class _WorkoutScreenState extends State<WorkoutScreen>
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [color, AppColors.secondary],
-                ),
+                color: color.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.24),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
-              child: Icon(icon, color: Colors.white),
+              child: Icon(icon, color: color),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -1262,16 +1161,11 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   }
 
   Widget _buildSingleWorkoutCard(WorkoutRecord workout) {
-    return Container(
+    return CasualTextureSurface(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        gradient: _workoutCardGradient(context),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: _workoutCardShadow(context),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
-        ),
-      ),
+      padding: EdgeInsets.zero,
+      color: context.appGroupedSurface,
+      borderRadius: 22,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1297,23 +1191,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        gradient: context.appPrimaryGradient,
+                        color: context.appPrimaryContainer,
                         borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.24),
-                            blurRadius: 11,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
                       ),
                       child: Icon(
                         Icons.fitness_center_rounded,
                         size: 20,
-                        color: Colors.white,
+                        color: context.appOnPrimaryContainer,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -1360,22 +1244,9 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        _workoutSoftSurface(context),
-                        Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.065),
-                      ],
-                    ),
+                    color: _workoutSoftSurface(context),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.09),
-                    ),
+                    border: Border.all(color: context.appSeparator),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1428,14 +1299,12 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     final label = workoutGroupDisplayLabel(first.groupType);
     final groupBadge = first.groupLabel != null ? ' ${first.groupLabel}' : '';
 
-    return Container(
+    return CasualTextureSurface(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        gradient: _workoutCardGradient(context, accent: accent),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: _workoutCardShadow(context),
-        border: Border.all(color: accent.withValues(alpha: 0.55)),
-      ),
+      padding: EdgeInsets.zero,
+      color: context.appGroupedSurface,
+      borderRadius: 22,
+      borderColor: accent.withValues(alpha: 0.55),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1459,12 +1328,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.28),
-                            accent.withValues(alpha: 0.12),
-                          ],
-                        ),
+                        color: context.appPrimaryContainer,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: accent.withValues(alpha: 0.22),
@@ -1498,14 +1362,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            _workoutSoftSurface(context),
-                            accent.withValues(alpha: 0.07),
-                          ],
-                        ),
+                        color: _workoutSoftSurface(context),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: accent.withValues(alpha: 0.10),
@@ -1518,17 +1375,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                             height: 32,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [accent, AppColors.secondary],
-                              ),
+                              color: context.appPrimaryContainer,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               '${first.groupLabel ?? ''}${index + 1}',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: context.appOnPrimaryContainer,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/exercise.dart';
 import '../../../../core/utils/hangul_utils.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/casual_texture.dart';
 
 class SelectExerciseScreen extends StatefulWidget {
   final String title;
@@ -282,18 +283,8 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
               return Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Theme.of(context).bottomSheetTheme.backgroundColor ??
-                          Theme.of(context).colorScheme.surface,
-                      Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.045),
-                    ],
-                  ),
+                  color: Theme.of(context).bottomSheetTheme.backgroundColor ??
+                      context.appGroupedSurface,
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(28)),
                 ),
@@ -330,22 +321,15 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
                       dividerColor: Colors.transparent,
-                      labelColor: Colors.white,
+                      labelColor: context.appOnPrimaryContainer,
                       unselectedLabelColor:
                           Theme.of(context).textTheme.bodySmall?.color,
                       indicator: BoxDecoration(
-                        gradient: context.appPrimaryGradient,
+                        color: context.appPrimaryContainer,
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.22),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        border: Border.all(
+                          color: context.appPrimary.withValues(alpha: 0.46),
+                        ),
                       ),
                       indicatorSize: TabBarIndicatorSize.tab,
                       tabs: [
@@ -417,10 +401,7 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: BorderSide(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.14),
-            ),
+            side: BorderSide(color: context.appSeparator),
           ),
           child: ListTile(
             shape:
@@ -429,12 +410,12 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                gradient: context.appPrimaryGradient,
+                color: context.appPrimaryContainer,
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.fitness_center_rounded,
-                color: Colors.white,
+                color: context.appOnPrimaryContainer,
                 size: 19,
               ),
             ),
@@ -498,21 +479,10 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.16),
-                        AppColors.secondary.withValues(alpha: 0.08),
-                      ],
-                    ),
+                    color: context.appPrimaryContainer,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.18),
+                      color: context.appPrimary.withValues(alpha: 0.34),
                     ),
                   ),
                   child: Text(
@@ -529,34 +499,9 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
               child: Container(
                 height: 52,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Theme.of(context).cardTheme.color ??
-                          Theme.of(context).colorScheme.surface,
-                      Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.055),
-                    ],
-                  ),
+                  color: context.appGroupedSurface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.14),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: Theme.of(context).brightness == Brightness.dark
-                            ? 0.24
-                            : 0.07,
-                      ),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  border: Border.all(color: context.appSeparator),
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -592,17 +537,9 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.07),
+                    color: context.appGroupedSurface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.10),
-                    ),
+                    border: Border.all(color: context.appSeparator),
                   ),
                   child: Row(
                     children: [
@@ -638,28 +575,13 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
             ),
           ],
         ),
-        floatingActionButton: Container(
-          decoration: BoxDecoration(
-            gradient: context.appPrimaryGradient,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.34),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: FloatingActionButton(
-            heroTag: 'select-exercise-add-custom',
-            elevation: 0,
-            highlightElevation: 0,
-            backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
+        floatingActionButton: Hero(
+          tag: 'select-exercise-add-custom',
+          child: CasualTextureButton(
             onPressed: _navigateToAddExercise,
+            minimumSize: const Size(56, 56),
+            padding: EdgeInsets.zero,
+            borderRadius: 28,
             child: const Icon(Icons.add_rounded),
           ),
         ),
@@ -719,35 +641,11 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
       itemCount: exercises.length,
       itemBuilder: (context, index) {
         final exercise = exercises[index];
-        return Container(
+        return CasualTextureSurface(
           margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Theme.of(context).cardTheme.color ??
-                    Theme.of(context).colorScheme.surface,
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.055),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.14),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark
-                      ? 0.22
-                      : 0.065,
-                ),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+          padding: EdgeInsets.zero,
+          color: context.appGroupedSurface,
+          borderRadius: 20,
           child: Material(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(20),
@@ -758,23 +656,13 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  gradient: context.appPrimaryGradient,
+                  color: context.appPrimaryContainer,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.22),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.fitness_center_rounded,
                   size: 19,
-                  color: Colors.white,
+                  color: context.appOnPrimaryContainer,
                 ),
               ),
               title: Text(
@@ -829,7 +717,6 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
 
   Widget _buildTabButton(String text) {
     final isSelected = _selectedTab == text;
-    final selectedColor = Theme.of(context).colorScheme.primary;
     return InkWell(
       borderRadius: BorderRadius.circular(15),
       onTap: () {
@@ -841,24 +728,19 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
         margin: const EdgeInsets.all(3),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? null : Colors.transparent,
-          gradient: isSelected ? context.appPrimaryGradient : null,
+          color: isSelected ? context.appPrimaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: selectedColor.withValues(alpha: 0.22),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
+          border: isSelected
+              ? Border.all(
+                  color: context.appPrimary.withValues(alpha: 0.42),
+                )
               : null,
         ),
         child: Text(
           text,
           style: TextStyle(
             color: isSelected
-                ? Colors.white
+                ? context.appOnPrimaryContainer
                 : Theme.of(context).textTheme.bodySmall?.color,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
@@ -885,32 +767,10 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
           button: true,
           label: category,
           excludeSemantics: true,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Theme.of(context).cardTheme.color ??
-                      Theme.of(context).colorScheme.surface,
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primary
-                    .withValues(alpha: 0.15),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.065),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
+          child: CasualTextureSurface(
+            padding: EdgeInsets.zero,
+            color: context.appGroupedSurface,
+            borderRadius: 20,
             child: Material(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(20),
@@ -930,13 +790,13 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                         height: 34,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          gradient: context.appPrimaryGradient,
+                          color: context.appPrimaryContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           category.substring(0, 1),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.appOnPrimaryContainer,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
