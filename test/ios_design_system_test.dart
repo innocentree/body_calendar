@@ -18,7 +18,7 @@ void main() {
     );
     expect(
       AppColors.primaryGradientFor(Brightness.light).colors,
-      const [Color(0xFF526B50), Color(0xFF66704C)],
+      const [Color(0xFFA1422B), Color(0xFF8F3928)],
     );
   });
 
@@ -153,7 +153,7 @@ void main() {
   test('dark palette has visible tonal separation', () {
     expect(AppColors.backgroundDark, isNot(AppColors.groupedSurfaceDark));
     expect(AppColors.groupedSurfaceDark, isNot(AppColors.elevatedSurfaceDark));
-    expect(AppColors.primaryDark, const Color(0xFFBACAAE));
+    expect(AppColors.primaryDark, const Color(0xFFF1B29C));
   });
 
   test('primary actions and text retain accessible contrast', () {

@@ -10,7 +10,6 @@ import 'dart:convert';
 import '../../../workout/presentation/screens/statistics_screen.dart';
 import 'dart:async';
 import 'package:body_calendar/features/calendar/presentation/widgets/rest_fab_overlay.dart';
-import 'package:body_calendar/core/widgets/ios_widgets.dart';
 import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -23,6 +22,10 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
+  static const Color _editorialOrangeLight = Color(0xFFA1422B);
+  static const Color _editorialOrangeDark = Color(0xFFF1B29C);
+  static const Color _onEditorialOrangeDark = Color(0xFF34150F);
+
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
   CalendarFormat _calendarFormat = CalendarFormat.month;
@@ -36,6 +39,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _showManualSyncSuccess = false;
 
   CloudSyncService get _cloudSyncService => GetIt.I<CloudSyncService>();
+
+  Color _editorialOrange(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? _editorialOrangeDark
+          : _editorialOrangeLight;
+
+  Color _onEditorialOrange(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? _onEditorialOrangeDark
+          : Colors.white;
 
   @override
   void initState() {
@@ -367,33 +380,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Widget _buildViewToggleButton(String text, CalendarFormat format) {
     final isSelected = _calendarFormat == format;
-    return GestureDetector(
+    final accent = _editorialOrange(context);
+    return InkWell(
       onTap: () => _onFormatChanged(format),
+      borderRadius: BorderRadius.circular(3),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 160),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? context.appPrimaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected
-                ? context.appPrimary.withValues(alpha: 0.46)
-                : context.appSeparator,
-          ),
+          color: isSelected ? accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(3),
         ),
         child: Text(
           text,
           style: TextStyle(
             color: isSelected
-                ? context.appOnPrimaryContainer
-                : Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.color
-                    ?.withValues(alpha: 0.62),
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
+                ? _onEditorialOrange(context)
+                : Theme.of(context).textTheme.bodyMedium?.color,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            letterSpacing: 0.4,
           ),
         ),
       ),
@@ -407,16 +414,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     required bool isToday,
   }) {
     final hasEvent = _getEventsForDay(day).isNotEmpty;
+    final accent = _editorialOrange(context);
     final backgroundColor = isToday
-        ? Theme.of(context).cardTheme.color?.withValues(alpha: 0.82)
+        ? context.appElevatedSurface.withValues(alpha: 0.82)
         : Colors.transparent;
     final borderColor = isSelected
-        ? context.appPrimary.withValues(alpha: 0.62)
+        ? accent
         : (isToday
             ? context.appSeparator
             : context.appSeparator.withValues(alpha: 0.72));
     final textColor = isSelected
-        ? context.appOnPrimaryContainer
+        ? _onEditorialOrange(context)
         : isToday
             ? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white
             : Theme.of(context)
@@ -429,10 +437,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
       decoration: BoxDecoration(
-        color: isSelected ? context.appPrimaryContainer : backgroundColor,
-        borderRadius: BorderRadius.circular(28),
+        color: isSelected ? accent : backgroundColor,
+        borderRadius: BorderRadius.circular(4),
         border: Border.all(color: borderColor, width: 1),
       ),
       child: Column(
@@ -462,10 +470,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             height: 6,
             decoration: BoxDecoration(
               color: hasEvent
-                  ? Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: isSelected ? 0.95 : 0.7)
+                  ? (isSelected ? _onEditorialOrange(context) : accent)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
             ),
@@ -484,10 +489,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     Color? textColorOverride,
   }) {
     final theme = Theme.of(context);
+    final accent = _editorialOrange(context);
     final Color? textColor = isSelected
-        ? Colors.white
+        ? _onEditorialOrange(context)
         : isToday
-            ? theme.colorScheme.primary
+            ? accent
             : textColorOverride ??
                 (theme.brightness == Brightness.dark
                     ? theme.textTheme.bodyMedium?.color
@@ -495,26 +501,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     final BoxDecoration? dateDecoration = isSelected
         ? BoxDecoration(
-            color: context.appAction,
+            color: accent,
             shape: BoxShape.circle,
           )
         : isToday
             ? BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.18),
+                color: accent.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.9),
-                  width: 1.6,
+                  color: accent,
+                  width: 1.2,
                 ),
               )
             : hasEvents
                 ? BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                    color: accent.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   )
                 : null;
 
-    final Color markerColor = theme.colorScheme.primary;
+    final Color markerColor = accent;
 
     return Center(
       child: SizedBox(
@@ -563,6 +569,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8);
+    final calendarRowHeight = _calendarFormat == CalendarFormat.week
+        ? 85 + ((textScale - 1) * 18)
+        : 52 + ((textScale - 1) * 12);
+
     return Stack(
       children: [
         Scaffold(
@@ -595,329 +606,365 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             ],
           ),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 120),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                  child: IosHeroSurface(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          body: CasualTexture(
+            color: context.appGroupedBackground,
+            opacity:
+                Theme.of(context).brightness == Brightness.dark ? 0.16 : 0.28,
+            child: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 120),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '운동 캘린더',
+                          'PUMPING DAY  /  TRAINING LOG',
                           style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: _editorialOrange(context),
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.4,
                                   ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
+                        Text(
+                          '운동 캘린더',
+                          style: GoogleFonts.notoSansKr(
+                            color: context.appPrimaryText,
+                            fontSize: 34,
+                            height: 1.12,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           _selectedDay == null
-                              ? '운동 기록이 있는 날을 살펴보세요.'
-                              : '${DateFormat('M월 d일 EEEE', 'ko_KR').format(_selectedDay!)} 기록을 보고 있어요.',
+                              ? '기록을 남긴 날과 훈련의 흐름을 한눈에 확인하세요.'
+                              : DateFormat(
+                                  'yyyy년 M월 d일 EEEE',
+                                  'ko_KR',
+                                ).format(_selectedDay!),
                           style:
                               Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.color
-                                        ?.withValues(alpha: 0.68),
+                                    color: context.appSecondaryText,
+                                    fontWeight: FontWeight.w600,
                                   ),
                         ),
                         const SizedBox(height: 18),
                         Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: context.appGroupedSurface,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildViewToggleButton(
-                                  '월간', CalendarFormat.month),
-                              _buildViewToggleButton('주간', CalendarFormat.week),
-                            ],
-                          ),
+                          height: 1,
+                          color: context.appSeparator,
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: context.appSeparator),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildViewToggleButton(
+                                    '월간',
+                                    CalendarFormat.month,
+                                  ),
+                                  _buildViewToggleButton(
+                                    '주간',
+                                    CalendarFormat.week,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: CasualTextureSurface(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                    color: context.appGroupedSurface,
-                    borderRadius: 28,
-                    child: TableCalendar(
-                      locale: 'ko_KR',
-                      firstDay: DateTime.utc(2020, 1, 1),
-                      lastDay: DateTime.utc(2030, 12, 31),
-                      focusedDay: _focusedDay,
-                      calendarFormat: _calendarFormat,
-                      rowHeight:
-                          _calendarFormat == CalendarFormat.week ? 85 : 52,
-                      daysOfWeekVisible:
-                          _calendarFormat == CalendarFormat.month,
-                      selectedDayPredicate: (day) =>
-                          isSameDay(_selectedDay, day),
-                      onDaySelected: _onDaySelected,
-                      onFormatChanged: _onFormatChanged,
-                      onPageChanged: _onPageChanged,
-                      eventLoader: _getEventsForDay,
-                      calendarStyle: CalendarStyle(
-                        outsideDaysVisible: false,
-                        weekendTextStyle: TextStyle(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.red[300]
-                              : const Color(0xFFB42318),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        holidayTextStyle: TextStyle(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.red[300]
-                              : const Color(0xFFB42318),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        selectedDecoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        selectedTextStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        todayDecoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.18),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.9),
-                            width: 1.6,
-                          ),
-                        ),
-                        todayTextStyle: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        defaultTextStyle: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium?.color,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        markerDecoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.72),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      headerStyle: HeaderStyle(
-                        formatButtonVisible: false,
-                        titleCentered: true,
-                        headerPadding: const EdgeInsets.symmetric(vertical: 8),
-                        titleTextStyle: GoogleFonts.notoSansKr(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).textTheme.titleLarge?.color,
-                        ),
-                        leftChevronIcon: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: context.appElevatedSurface,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            Icons.chevron_left,
-                            color: Theme.of(context).iconTheme.color,
-                            size: 20,
-                          ),
-                        ),
-                        rightChevronIcon: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: context.appElevatedSurface,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            Icons.chevron_right,
-                            color: Theme.of(context).iconTheme.color,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      calendarBuilders: CalendarBuilders(
-                        defaultBuilder: (context, day, focusedDay) {
-                          if (_calendarFormat == CalendarFormat.week) {
-                            return _buildWeekCapsule(
-                              context,
-                              day,
-                              isSelected: false,
-                              isToday: isSameDay(day, DateTime.now()),
-                            );
-                          }
-                          final isWeekend = day.weekday == DateTime.saturday ||
-                              day.weekday == DateTime.sunday;
-                          return _buildMonthDayCell(
-                            context,
-                            day,
-                            hasEvents: _getEventsForDay(day).isNotEmpty,
-                            isSelected: false,
-                            isToday: false,
-                            textColorOverride: isWeekend
-                                ? (Theme.of(context).brightness ==
-                                        Brightness.dark
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: CasualTextureSurface(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+                      color: context.appGroupedSurface,
+                      borderRadius: 5,
+                      borderColor: context.appSeparator,
+                      child: TableCalendar(
+                        locale: 'ko_KR',
+                        firstDay: DateTime.utc(2020, 1, 1),
+                        lastDay: DateTime.utc(2030, 12, 31),
+                        focusedDay: _focusedDay,
+                        calendarFormat: _calendarFormat,
+                        rowHeight: calendarRowHeight,
+                        daysOfWeekHeight: 16 + ((textScale - 1) * 10),
+                        daysOfWeekVisible:
+                            _calendarFormat == CalendarFormat.month,
+                        selectedDayPredicate: (day) =>
+                            isSameDay(_selectedDay, day),
+                        onDaySelected: _onDaySelected,
+                        onFormatChanged: _onFormatChanged,
+                        onPageChanged: _onPageChanged,
+                        eventLoader: _getEventsForDay,
+                        calendarStyle: CalendarStyle(
+                          outsideDaysVisible: false,
+                          weekendTextStyle: TextStyle(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
                                     ? Colors.red[300]
-                                    : const Color(0xFFB42318))
-                                : null,
-                          );
-                        },
-                        selectedBuilder: (context, day, focusedDay) {
-                          if (_calendarFormat == CalendarFormat.week) {
-                            return _buildWeekCapsule(
+                                    : const Color(0xFFB42318),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          holidayTextStyle: TextStyle(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.red[300]
+                                    : const Color(0xFFB42318),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          selectedDecoration: BoxDecoration(
+                            color: _editorialOrange(context),
+                            shape: BoxShape.circle,
+                          ),
+                          selectedTextStyle: TextStyle(
+                            color: _onEditorialOrange(context),
+                            fontWeight: FontWeight.w700,
+                          ),
+                          todayDecoration: BoxDecoration(
+                            color: _editorialOrange(context)
+                                .withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _editorialOrange(context),
+                              width: 1.2,
+                            ),
+                          ),
+                          todayTextStyle: TextStyle(
+                            color: _editorialOrange(context),
+                            fontWeight: FontWeight.w700,
+                          ),
+                          defaultTextStyle: TextStyle(
+                            color:
+                                Theme.of(context).textTheme.bodyMedium?.color,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          markerDecoration: BoxDecoration(
+                            color: _editorialOrange(context),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        headerStyle: HeaderStyle(
+                          formatButtonVisible: false,
+                          titleCentered: true,
+                          headerPadding:
+                              const EdgeInsets.symmetric(vertical: 8),
+                          titleTextStyle: GoogleFonts.notoSansKr(
+                            fontSize:
+                                22 / (textScale > 1.25 ? textScale / 1.25 : 1),
+                            fontWeight: FontWeight.w800,
+                            color:
+                                Theme.of(context).textTheme.titleLarge?.color,
+                          ),
+                          leftChevronIcon: Icon(
+                            Icons.arrow_back_rounded,
+                            color: Theme.of(context).iconTheme.color,
+                            size: 20,
+                          ),
+                          rightChevronIcon: Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Theme.of(context).iconTheme.color,
+                            size: 20,
+                          ),
+                        ),
+                        calendarBuilders: CalendarBuilders(
+                          defaultBuilder: (context, day, focusedDay) {
+                            if (_calendarFormat == CalendarFormat.week) {
+                              return _buildWeekCapsule(
+                                context,
+                                day,
+                                isSelected: false,
+                                isToday: isSameDay(day, DateTime.now()),
+                              );
+                            }
+                            final isWeekend =
+                                day.weekday == DateTime.saturday ||
+                                    day.weekday == DateTime.sunday;
+                            return _buildMonthDayCell(
                               context,
                               day,
-                              isSelected: true,
-                              isToday: isSameDay(day, DateTime.now()),
+                              hasEvents: _getEventsForDay(day).isNotEmpty,
+                              isSelected: false,
+                              isToday: false,
+                              textColorOverride: isWeekend
+                                  ? (Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.red[300]
+                                      : const Color(0xFFB42318))
+                                  : null,
                             );
-                          }
-                          return _buildMonthDayCell(
-                            context,
-                            day,
-                            hasEvents: _getEventsForDay(day).isNotEmpty,
-                            isSelected: true,
-                            isToday: false,
-                          );
-                        },
-                        todayBuilder: (context, day, focusedDay) {
-                          if (_calendarFormat == CalendarFormat.week) {
-                            return _buildWeekCapsule(
+                          },
+                          selectedBuilder: (context, day, focusedDay) {
+                            if (_calendarFormat == CalendarFormat.week) {
+                              return _buildWeekCapsule(
+                                context,
+                                day,
+                                isSelected: true,
+                                isToday: isSameDay(day, DateTime.now()),
+                              );
+                            }
+                            return _buildMonthDayCell(
                               context,
                               day,
+                              hasEvents: _getEventsForDay(day).isNotEmpty,
+                              isSelected: true,
+                              isToday: false,
+                            );
+                          },
+                          todayBuilder: (context, day, focusedDay) {
+                            if (_calendarFormat == CalendarFormat.week) {
+                              return _buildWeekCapsule(
+                                context,
+                                day,
+                                isSelected: false,
+                                isToday: true,
+                              );
+                            }
+                            return _buildMonthDayCell(
+                              context,
+                              day,
+                              hasEvents: _getEventsForDay(day).isNotEmpty,
                               isSelected: false,
                               isToday: true,
                             );
-                          }
-                          return _buildMonthDayCell(
-                            context,
-                            day,
-                            hasEvents: _getEventsForDay(day).isNotEmpty,
-                            isSelected: false,
-                            isToday: true,
-                          );
-                        },
-                        markerBuilder: (context, day, events) {
-                          return const SizedBox.shrink();
-                        },
+                          },
+                          markerBuilder: (context, day, events) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: EdgeInsets.zero,
-                  child: _selectedDay == null
-                      ? const Center(child: Text('날짜를 선택해보세요'))
-                      : ListView(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                          children: _getEventsForDay(_selectedDay!).isEmpty
-                              ? [
-                                  CasualTextureSurface(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 28,
-                                    ),
-                                    color: context.appGroupedSurface,
-                                    borderRadius: 24,
-                                    child: Column(
-                                      children: [
-                                        Icon(
-                                          Icons.event_note_rounded,
-                                          size: 28,
-                                          color: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.color
-                                              ?.withValues(alpha: 0.5),
+                  const SizedBox(height: 22),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Builder(
+                      builder: (context) {
+                        final events = _selectedDay == null
+                            ? const <String>[]
+                            : _getEventsForDay(_selectedDay!);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'TRAINING NOTES',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: _editorialOrange(context),
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.2,
                                         ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          '아직 기록된 운동이 없어요',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium,
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          '오른쪽 아래 버튼으로 오늘의 운동을 추가해보세요.',
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(
-                                                color: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.color
-                                                    ?.withValues(alpha: 0.66),
-                                              ),
-                                        ),
-                                      ],
-                                    ),
                                   ),
-                                ]
-                              : _getEventsForDay(_selectedDay!).map((event) {
-                                  final name = event.split('#').first;
-                                  final accent = AppColors.chartColors[
-                                      name.hashCode %
-                                          AppColors.chartColors.length];
-
-                                  return CasualTextureSurface(
-                                    margin: const EdgeInsets.only(bottom: 12),
-                                    padding: EdgeInsets.zero,
-                                    color: context.appGroupedSurface,
-                                    borderRadius: 22,
-                                    borderColor: accent.withValues(alpha: 0.24),
-                                    child: Material(
+                                ),
+                                Text(
+                                  '${events.length.toString().padLeft(2, '0')} SESSION',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: context.appSecondaryText,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Container(height: 1, color: context.appSeparator),
+                            if (_selectedDay == null || events.isEmpty)
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 28),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '—',
+                                      style: TextStyle(
+                                        color: _editorialOrange(context),
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            _selectedDay == null
+                                                ? '날짜를 선택해보세요'
+                                                : '아직 기록된 운동이 없어요',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            '오른쪽 아래 버튼으로 운동 기록을 시작할 수 있어요.',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                  color:
+                                                      context.appSecondaryText,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              ...events.indexed.map((entry) {
+                                final index = entry.$1;
+                                final name = entry.$2.split('#').first;
+                                return Column(
+                                  children: [
+                                    Material(
                                       color: Colors.transparent,
                                       child: InkWell(
-                                        borderRadius: BorderRadius.circular(22),
                                         onTap: _openWorkoutScreen,
                                         child: Padding(
-                                          padding: const EdgeInsets.all(18),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 18,
+                                          ),
                                           child: Row(
                                             children: [
-                                              Container(
-                                                width: 44,
-                                                height: 44,
-                                                decoration: BoxDecoration(
-                                                  color: accent.withValues(
-                                                      alpha: 0.16),
-                                                  borderRadius:
-                                                      BorderRadius.circular(15),
-                                                  border: Border.all(
-                                                    color: accent.withValues(
-                                                        alpha: 0.22),
+                                              SizedBox(
+                                                width: 38,
+                                                child: Text(
+                                                  '${index + 1}'
+                                                      .padLeft(2, '0'),
+                                                  style: GoogleFonts.robotoMono(
+                                                    color: _editorialOrange(
+                                                        context),
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
-                                                child: Icon(
-                                                  Icons.fitness_center_rounded,
-                                                  color: accent,
-                                                  size: 20,
-                                                ),
                                               ),
-                                              const SizedBox(width: 14),
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment:
@@ -930,79 +977,59 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                                           .titleMedium
                                                           ?.copyWith(
                                                             fontWeight:
-                                                                FontWeight.w700,
+                                                                FontWeight.w800,
                                                           ),
                                                     ),
                                                     const SizedBox(height: 4),
-                                                    Row(
-                                                      children: [
-                                                        const Icon(
-                                                          Icons
-                                                              .check_circle_rounded,
-                                                          size: 15,
-                                                          color:
-                                                              AppColors.success,
-                                                        ),
-                                                        const SizedBox(
-                                                            width: 5),
-                                                        Text(
-                                                          '운동 완료',
-                                                          style:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .bodySmall
-                                                                  ?.copyWith(
-                                                                    color: AppColors
-                                                                        .success,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w700,
-                                                                  ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    const SizedBox(height: 12),
-                                                    Container(
-                                                      height: 4,
-                                                      width: 88,
-                                                      decoration: BoxDecoration(
-                                                        color:
-                                                            accent.withValues(
-                                                          alpha: 0.8,
-                                                        ),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(
-                                                          999,
-                                                        ),
-                                                      ),
+                                                    Text(
+                                                      'COMPLETE  ·  기록 보기',
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .labelSmall
+                                                          ?.copyWith(
+                                                            color: context
+                                                                .appSecondaryText,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                            letterSpacing: 0.5,
+                                                          ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                               Icon(
-                                                Icons.chevron_right_rounded,
-                                                color: Theme.of(context)
-                                                    .iconTheme
-                                                    .color
-                                                    ?.withValues(alpha: 0.7),
+                                                Icons.arrow_forward_rounded,
+                                                size: 19,
+                                                color: context.appSecondaryText,
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
                                     ),
-                                  );
-                                }).toList(),
-                        ),
-                ),
-              ],
+                                    Container(
+                                      height: 1,
+                                      color: context.appSeparator,
+                                    ),
+                                  ],
+                                );
+                              }),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           floatingActionButton: Hero(
             tag: 'calendar-add-workout',
             child: CasualTextureButton(
               onPressed: _openWorkoutScreen,
+              backgroundColor: _editorialOrange(context),
+              foregroundColor: _onEditorialOrange(context),
+              borderRadius: 5,
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1025,10 +1052,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   _selectedDay = DateTime.now();
                 });
               },
-              backgroundColor: context.appPrimaryContainer,
-              foregroundColor: context.appOnPrimaryContainer,
+              backgroundColor: context.appGroupedSurface,
+              foregroundColor: _editorialOrange(context),
               minimumSize: const Size(0, 44),
-              borderRadius: 30,
+              borderRadius: 5,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,

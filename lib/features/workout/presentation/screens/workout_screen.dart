@@ -14,6 +14,7 @@ import '../../domain/models/workout_routine.dart';
 import '../../domain/repositories/workout_routine_repository.dart';
 import '../navigation/workout_detail_navigation.dart';
 import '../workout_group_presentation.dart';
+import '../widgets/exercise_art.dart';
 import 'select_exercise_screen.dart';
 import 'package:body_calendar/features/calendar/presentation/widgets/rest_fab_overlay.dart';
 import 'package:body_calendar/features/profile/profile_feature.dart';
@@ -24,6 +25,18 @@ import 'package:body_calendar/core/theme/app_colors.dart';
 
 Color _workoutSoftSurface(BuildContext context) =>
     Theme.of(context).colorScheme.surfaceContainerHighest;
+
+Color _editorialAccent(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFF1B29C)
+        : const Color(0xFFA1422B);
+
+Color _editorialOnAccent(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF2B1710)
+        : Colors.white;
+
+Color _editorialInk(BuildContext context) => context.appPrimaryText;
 
 class WorkoutListEntry {
   final WorkoutRecord? workout;
@@ -466,13 +479,28 @@ class _WorkoutScreenState extends State<WorkoutScreen>
       children: [
         Scaffold(
           appBar: AppBar(
-            title: Text(
-              _getFormattedDate(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'TRAINING LOG',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: _editorialAccent(context),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.8,
+                      ),
+                ),
+                Text(
+                  _getFormattedDate(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: _editorialInk(context),
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.4,
+                      ),
+                ),
+              ],
             ),
             actions: [
               IconButton(
@@ -532,18 +560,37 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                           16, _recordDay > 0 ? 8 : 16, 16, 12),
-                      child: IosHeroSurface(
-                        padding: const EdgeInsets.all(18),
+                      child: CasualTextureSurface(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                        color: context.appGroupedSurface,
+                        borderRadius: 4,
+                        borderColor: context.appSeparator,
                         child: sessionWorkouts.isEmpty
                             ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
+                                    'SESSION ${index + 1}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: _editorialAccent(context),
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.5,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
                                     '${index + 1}회차 준비',
                                     style: Theme.of(context)
                                         .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                        .titleLarge
+                                        ?.copyWith(
+                                          color: _editorialInk(context),
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.7,
+                                        ),
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
@@ -621,13 +668,58 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        '${sessionWorkouts.length}개 운동이 정리되어 있어요',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium
-                                            ?.copyWith(
-                                                fontWeight: FontWeight.w700),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'SESSION ${index + 1}',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .labelSmall
+                                                      ?.copyWith(
+                                                        color: _editorialAccent(
+                                                            context),
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        letterSpacing: 1.5,
+                                                      ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                Text(
+                                                  '오늘의 라인업',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .headlineSmall
+                                                      ?.copyWith(
+                                                        color: _editorialInk(
+                                                            context),
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        letterSpacing: -1,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Text(
+                                            '${sessionWorkouts.length.toString().padLeft(2, '0')} EXERCISES',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall
+                                                ?.copyWith(
+                                                  color:
+                                                      context.appSecondaryText,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 0.8,
+                                                ),
+                                          ),
+                                        ],
                                       ),
                                       const SizedBox(height: 14),
                                       Row(
@@ -1161,15 +1253,23 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   }
 
   Widget _buildSingleWorkoutCard(WorkoutRecord workout) {
+    final sessionOrder = _workouts
+            .where((item) => item.sessionIndex == workout.sessionIndex)
+            .toList()
+            .indexWhere((item) => item.id == workout.id) +
+        1;
+    final accent = _editorialAccent(context);
+
     return CasualTextureSurface(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       padding: EdgeInsets.zero,
       color: context.appGroupedSurface,
-      borderRadius: 22,
+      borderRadius: 4,
+      borderColor: context.appSeparator,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(4),
           onTap: () async {
             await openExerciseDetail(
               context: context,
@@ -1181,26 +1281,54 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: context.appPrimaryContainer,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        Icons.fitness_center_rounded,
-                        size: 20,
-                        color: context.appOnPrimaryContainer,
+                    SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ExerciseArt(
+                              exerciseName: workout.name,
+                              equipment: workout.equipment,
+                              height: 72,
+                              borderRadius:
+                                  const BorderRadius.all(Radius.circular(4)),
+                            ),
+                          ),
+                          Positioned(
+                            left: 4,
+                            bottom: 4,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accent,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                              child: Text(
+                                sessionOrder.toString().padLeft(2, '0'),
+                                style: TextStyle(
+                                  color: _editorialOnAccent(context),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1209,23 +1337,39 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                             workout.name,
                             style: Theme.of(context)
                                 .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                                .titleLarge
+                                ?.copyWith(
+                                  color: _editorialInk(context),
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.05,
+                                  letterSpacing: -0.7,
+                                ),
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 7),
                           Text(
-                            workout.equipment.isNotEmpty
-                                ? workout.equipment
-                                : '세트 기록 열기',
+                            [
+                              if (workout.bodyPart?.isNotEmpty == true)
+                                workout.bodyPart!,
+                              if (workout.equipment.isNotEmpty)
+                                workout.equipment,
+                            ].isEmpty
+                                ? 'WORKOUT RECORD'
+                                : [
+                                    if (workout.bodyPart?.isNotEmpty == true)
+                                      workout.bodyPart!,
+                                    if (workout.equipment.isNotEmpty)
+                                      workout.equipment,
+                                  ].join('  /  '),
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.color
-                                          ?.withValues(alpha: 0.76),
+                                      color: context.appSecondaryText,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.2,
                                     ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -1239,14 +1383,16 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(
                     color: _workoutSoftSurface(context),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: context.appSeparator),
+                    border: Border(
+                      top: BorderSide(color: context.appSeparator),
+                      bottom: BorderSide(color: context.appSeparator),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1263,24 +1409,28 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                           final sets = snapshot.data![0] as int;
                           final completed = snapshot.data![1] as int;
                           return Text(
-                            '$completed / $sets 세트',
+                            'PROGRESS  $completed / $sets SETS',
                             style: Theme.of(context)
                                 .textTheme
-                                .bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
+                                .labelMedium
+                                ?.copyWith(
+                                  color: _editorialInk(context),
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.5,
+                                ),
                           );
                         },
                       ),
                       TextButton(
                         onPressed: () => _deleteWorkout(workout),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFFD47A63),
+                          foregroundColor: accent,
                           minimumSize: Size.zero,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('삭제'),
+                        child: const Text('REMOVE'),
                       ),
                     ],
                   ),
@@ -1295,20 +1445,20 @@ class _WorkoutScreenState extends State<WorkoutScreen>
 
   Widget _buildGroupedWorkoutCard(List<WorkoutRecord> workouts) {
     final first = workouts.first;
-    final accent = context.appPrimary;
+    final accent = _editorialAccent(context);
     final label = workoutGroupDisplayLabel(first.groupType);
     final groupBadge = first.groupLabel != null ? ' ${first.groupLabel}' : '';
 
     return CasualTextureSurface(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       padding: EdgeInsets.zero,
       color: context.appGroupedSurface,
-      borderRadius: 22,
-      borderColor: accent.withValues(alpha: 0.55),
+      borderRadius: 4,
+      borderColor: accent.withValues(alpha: 0.72),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(4),
           onTap: () async {
             await openGroupedExerciseDetail(
               context: context,
@@ -1318,7 +1468,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1326,19 +1476,23 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                          horizontal: 9, vertical: 5),
                       decoration: BoxDecoration(
-                        color: context.appPrimaryContainer,
-                        borderRadius: BorderRadius.circular(999),
+                        color: accent,
+                        borderRadius: BorderRadius.circular(2),
                         border: Border.all(
-                          color: accent.withValues(alpha: 0.22),
+                          color: accent,
                         ),
                       ),
                       child: Text(
                         '$label$groupBadge',
                         style: TextStyle(
-                          color: accent,
-                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF221A13)
+                              : Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 11,
+                          letterSpacing: 0.7,
                         ),
                       ),
                     ),
@@ -1352,7 +1506,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 ...workouts.asMap().entries.map((entry) {
                   final index = entry.key;
                   final workout = entry.value;
@@ -1360,33 +1514,63 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     padding: EdgeInsets.only(
                         bottom: index == workouts.length - 1 ? 0 : 10),
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 13,
+                      ),
                       decoration: BoxDecoration(
                         color: _workoutSoftSurface(context),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.10),
+                        border: Border(
+                          left: BorderSide(
+                            color: accent,
+                            width: 3,
+                          ),
                         ),
                       ),
                       child: Row(
                         children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: context.appPrimaryContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              '${first.groupLabel ?? ''}${index + 1}',
-                              style: TextStyle(
-                                color: context.appOnPrimaryContainer,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          SizedBox(
+                            width: 72,
+                            height: 72,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: ExerciseArt(
+                                    exerciseName: workout.name,
+                                    equipment: workout.equipment,
+                                    height: 72,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: 4,
+                                  bottom: 4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: accent,
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                    child: Text(
+                                      '${first.groupLabel ?? ''}${index + 1}',
+                                      style: TextStyle(
+                                        color: _editorialOnAccent(context),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1396,7 +1580,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleSmall
-                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                      ?.copyWith(
+                                        color: _editorialInk(context),
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: -0.3,
+                                      ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -1407,12 +1597,11 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                       .textTheme
                                       .bodySmall
                                       ?.copyWith(
-                                        color: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.color
-                                            ?.withValues(alpha: 0.72),
+                                        color: context.appSecondaryText,
+                                        fontWeight: FontWeight.w600,
                                       ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ],
                             ),
@@ -1431,7 +1620,10 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                 style: Theme.of(context)
                                     .textTheme
                                     .labelLarge
-                                    ?.copyWith(fontWeight: FontWeight.w700),
+                                    ?.copyWith(
+                                      color: _editorialInk(context),
+                                      fontWeight: FontWeight.w900,
+                                    ),
                               );
                             },
                           ),
@@ -1459,13 +1651,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     TextButton(
                       onPressed: () => _deleteWorkoutGroup(workouts),
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFD47A63),
+                        foregroundColor: accent,
                         minimumSize: Size.zero,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('그룹 삭제'),
+                      child: const Text('REMOVE SET'),
                     ),
                   ],
                 ),
