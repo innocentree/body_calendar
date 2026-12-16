@@ -107,6 +107,7 @@ flutter:
     - assets/config/
     - assets/textures/casual_paper_source.png
     - assets/exercise_art/
+    - assets/exercise_art/catalog/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'exercise_art_catalog.dart';
+
 /// The small, deliberately conservative set of reusable exercise illustrations.
 enum ExerciseArtCategory { bench, dumbbell, cable, squat, generic }
 
@@ -35,7 +37,15 @@ String exerciseArtAssetFor({
     exerciseName: exerciseName,
     equipment: equipment,
   );
-  return 'assets/exercise_art/${category.name}.png';
+  if (category != ExerciseArtCategory.generic) {
+    return 'assets/exercise_art/${category.name}.png';
+  }
+
+  final catalogAsset = exerciseArtCatalogAssetFor(
+    exerciseName,
+    equipment ?? '',
+  );
+  return catalogAsset ?? 'assets/exercise_art/generic.png';
 }
 
 String _normalized(String value) => value.toLowerCase().replaceAll(' ', '');
@@ -94,6 +104,15 @@ class ExerciseArt extends StatelessWidget {
                 fit: BoxFit.contain,
                 filterQuality: FilterQuality.medium,
                 semanticLabel: '$exerciseName 운동 예시',
+                errorBuilder: imageProvider != null ||
+                        assetPath == 'assets/exercise_art/generic.png'
+                    ? null
+                    : (context, error, stackTrace) => Image.asset(
+                          'assets/exercise_art/generic.png',
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          semanticLabel: '$exerciseName 운동 예시',
+                        ),
               ),
             ),
           ),
