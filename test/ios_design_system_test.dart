@@ -25,7 +25,6 @@ void main() {
   testWidgets('textured floating action stays compact and accessible',
       (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.lightTheme,
@@ -48,6 +47,7 @@ void main() {
             .getSemanticsData()
             .hasAction(SemanticsAction.tap),
         isTrue);
+    semantics.dispose();
   });
 
   for (final brightness in Brightness.values) {
