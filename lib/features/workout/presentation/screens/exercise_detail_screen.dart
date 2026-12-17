@@ -56,7 +56,7 @@ class ExerciseRestActionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(28));
+    const radius = BorderRadius.all(Radius.circular(4));
     final accent = _detailAccent(context);
     final foreground = isRunning ? Colors.white : accent;
     final progress = initialDuration > 0
@@ -1422,22 +1422,12 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           iconButtonTheme: IconButtonThemeData(
                             style: IconButton.styleFrom(
                               foregroundColor: _detailAccent(context),
-                              backgroundColor: _detailAccent(context)
-                                  .withValues(alpha: 0.09),
-                              shape: CircleBorder(
-                                side: BorderSide(
-                                  color: _detailAccent(context)
-                                      .withValues(alpha: 0.28),
-                                ),
-                              ),
                             ),
                           ),
                           textButtonTheme: TextButtonThemeData(
                             style: TextButton.styleFrom(
                               foregroundColor: _detailAccent(context),
-                              backgroundColor: _detailAccent(context)
-                                  .withValues(alpha: 0.08),
-                              shape: const StadiumBorder(),
+                              shape: const RoundedRectangleBorder(),
                             ),
                           ),
                         ),
@@ -2470,7 +2460,7 @@ class _DetailGradientButton extends StatelessWidget {
         color: _detailAction(context),
         tint: _detailAction(context),
         opacity: 0.40,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(4),
         child: FilledButton.icon(
           onPressed: onPressed,
           style: FilledButton.styleFrom(
@@ -2483,7 +2473,7 @@ class _DetailGradientButton extends StatelessWidget {
               side: BorderSide(
                 color: Colors.white.withValues(alpha: 0.14),
               ),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
           icon: Icon(icon, size: 21),

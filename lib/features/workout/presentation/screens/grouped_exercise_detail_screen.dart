@@ -1130,8 +1130,9 @@ class _GroupedExerciseDetailScreenState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(999),
+                      border: Border(
+                          right: BorderSide(
+                              color: statusColor.withValues(alpha: 0.4))),
                     ),
                     child: Text(
                       '${roundIndex + 1}',
@@ -1180,9 +1181,7 @@ class _GroupedExerciseDetailScreenState
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         foregroundColor: accent,
-        backgroundColor: accent.withValues(alpha: 0.09),
-        side: BorderSide(color: accent.withValues(alpha: 0.24)),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(),
       ),
       icon: const Icon(Icons.timer_outlined, size: 18),
       label: Text(_formatDuration(rest)),
@@ -1194,13 +1193,6 @@ class _GroupedExerciseDetailScreenState
             tooltip: '라운드 삭제',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             color: _detailDangerColor(context),
-            style: IconButton.styleFrom(
-              backgroundColor:
-                  _detailDangerColor(context).withValues(alpha: 0.08),
-              side: BorderSide(
-                color: _detailDangerColor(context).withValues(alpha: 0.28),
-              ),
-            ),
             icon: const Icon(Icons.delete_outline),
           )
         : null;
@@ -1211,13 +1203,6 @@ class _GroupedExerciseDetailScreenState
             tooltip: '라운드 완료 취소',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             color: _detailSuccessColor(context),
-            style: IconButton.styleFrom(
-              backgroundColor:
-                  _detailSuccessColor(context).withValues(alpha: 0.10),
-              side: BorderSide(
-                color: _detailSuccessColor(context).withValues(alpha: 0.24),
-              ),
-            ),
             icon: const Icon(Icons.check_circle_rounded),
           )
         : null;
@@ -1357,7 +1342,7 @@ class _GroupedExerciseDetailScreenState
             padding: EdgeInsets.symmetric(
               horizontal: useCompactLayout ? 0 : 18,
             ),
-            borderRadius: useCompactLayout ? 18 : 20,
+            borderRadius: 4,
             textureOpacity: 0.40,
             child: useCompactLayout
                 ? const Icon(Icons.add)
@@ -1392,8 +1377,9 @@ class _GroupedExerciseDetailScreenState
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
+                          border: Border(
+                              left: BorderSide(
+                                  color: _detailBorderColor(context))),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -1803,7 +1789,7 @@ class _GroupGradientAction extends StatelessWidget {
       color: _detailAction(context),
       tint: _detailAction(context),
       opacity: 0.40,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(4),
       child: FilledButton.icon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
@@ -1817,7 +1803,7 @@ class _GroupGradientAction extends StatelessWidget {
             side: BorderSide(
               color: _detailOnAccent(context).withValues(alpha: 0.14),
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
         icon: Icon(icon, size: 20),
@@ -1858,9 +1844,7 @@ class _AdjustChip extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: _detailSurface(context),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _detailBorderColor(context)),
+        border: Border(bottom: BorderSide(color: _detailBorderColor(context))),
       ),
       child: Row(
         children: [
@@ -1885,11 +1869,10 @@ class _AdjustChip extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Material(
-              color: _detailAccent(context).withValues(alpha: 0.09),
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: _detailAccent(context).withValues(alpha: 0.28),
-                ),
+              color: Colors.transparent,
+              shape: Border(
+                left: BorderSide(color: _detailBorderColor(context)),
+                right: BorderSide(color: _detailBorderColor(context)),
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -1948,12 +1931,6 @@ class _AdjustIconButton extends StatelessWidget {
       style: IconButton.styleFrom(
         foregroundColor: _detailAccent(context),
         disabledForegroundColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
-        backgroundColor: _detailAccent(context).withValues(alpha: 0.09),
-        disabledBackgroundColor:
-            scheme.onSurfaceVariant.withValues(alpha: 0.06),
-        side: BorderSide(
-          color: _detailAccent(context).withValues(alpha: 0.28),
-        ),
       ),
       icon: Icon(icon, size: 21),
     );
@@ -1971,8 +1948,7 @@ class _InfoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        border: Border(left: BorderSide(color: color.withValues(alpha: 0.45))),
       ),
       child: Text(
         label,
@@ -2061,7 +2037,7 @@ class _InlineRoundRestTimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(4);
     final scheme = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: radius,
@@ -2130,12 +2106,7 @@ class _InlineRoundRestTimer extends StatelessWidget {
                               width: 32, height: 44),
                           padding: EdgeInsets.zero,
                           onPressed: onPauseResume,
-                          style: IconButton.styleFrom(
-                            backgroundColor: accent.withValues(alpha: 0.12),
-                            side: BorderSide(
-                              color: accent.withValues(alpha: 0.24),
-                            ),
-                          ),
+                          style: IconButton.styleFrom(),
                           icon: Icon(
                             isPaused
                                 ? Icons.play_arrow_rounded
@@ -2153,11 +2124,6 @@ class _InlineRoundRestTimer extends StatelessWidget {
                           onPressed: onReset,
                           style: IconButton.styleFrom(
                             foregroundColor: scheme.onSurface,
-                            backgroundColor:
-                                scheme.surface.withValues(alpha: 0.72),
-                            side: BorderSide(
-                              color: scheme.outlineVariant,
-                            ),
                           ),
                           icon: const Icon(Icons.close_rounded, size: 20),
                         ),
@@ -2184,11 +2150,11 @@ class _RoundCompletedIndicator extends StatelessWidget {
       color: _detailSoftSurface(context),
       tint: success,
       opacity: 0.28,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(color: success.withValues(alpha: 0.45)),
         ),
         child: Row(

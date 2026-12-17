@@ -420,7 +420,7 @@ void main() {
     );
   });
 
-  testWidgets('rest action uses one exact pill clip in light and dark themes',
+  testWidgets('rest action clips to its rectangular shape in light and dark themes',
       (tester) async {
     tester.view.physicalSize = const Size(320, 160);
     tester.view.devicePixelRatio = 1;
@@ -454,7 +454,7 @@ void main() {
         find.byKey(const ValueKey('exercise-rest-action-pill')),
       );
       expect(
-          material.borderRadius, const BorderRadius.all(Radius.circular(28)));
+          material.borderRadius, const BorderRadius.all(Radius.circular(4)));
       expect(material.clipBehavior, Clip.antiAlias);
       expect(material.color, theme.colorScheme.surfaceContainerHighest);
       expect(
