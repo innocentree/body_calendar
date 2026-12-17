@@ -19,12 +19,8 @@ import 'select_exercise_screen.dart';
 import 'package:body_calendar/features/calendar/presentation/widgets/rest_fab_overlay.dart';
 import 'package:body_calendar/features/profile/profile_feature.dart';
 import 'package:body_calendar/features/workout/presentation/screens/load_routine_screen.dart';
-import 'package:body_calendar/core/widgets/ios_widgets.dart';
 import 'package:body_calendar/core/widgets/casual_texture.dart';
 import 'package:body_calendar/core/theme/app_colors.dart';
-
-Color _workoutSoftSurface(BuildContext context) =>
-    Theme.of(context).colorScheme.surfaceContainerHighest;
 
 Color _editorialAccent(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
@@ -518,9 +514,13 @@ class _WorkoutScreenState extends State<WorkoutScreen>
               preferredSize: const Size.fromHeight(76),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: IosSegmentedTabBar(
+                child: TabBar(
                   controller: _tabController,
-                  height: 40,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: BoxDecoration(color: _editorialAccent(context)),
+                  labelColor: _editorialOnAccent(context),
+                  unselectedLabelColor: context.appSecondaryText,
+                  dividerColor: context.appSeparator,
                   tabs: const [
                     Tab(text: '1회차'),
                     Tab(text: '2회차'),
@@ -560,11 +560,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                           16, _recordDay > 0 ? 8 : 16, 16, 12),
-                      child: CasualTextureSurface(
-                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-                        color: context.appGroupedSurface,
-                        borderRadius: 4,
-                        borderColor: context.appSeparator,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
                         child: sessionWorkouts.isEmpty
                             ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -622,14 +619,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                     return Expanded(
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 14, vertical: 12),
-                                        decoration: BoxDecoration(
-                                          color: _workoutSoftSurface(context),
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                          border: Border.all(
-                                              color: context.appSeparator),
-                                        ),
+                                            horizontal: 8, vertical: 12),
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
@@ -722,19 +712,31 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                                         ],
                                       ),
                                       const SizedBox(height: 14),
+                                      Divider(
+                                          height: 1,
+                                          color: context.appSeparator),
                                       Row(
                                         children: [
                                           statChip('운동 시간', '$totalMinutes분'),
-                                          const SizedBox(width: 10),
+                                          Container(
+                                              width: 1,
+                                              height: 44,
+                                              color: context.appSeparator),
                                           statChip(
                                               '완료 세트', '${completedSets}세트'),
-                                          const SizedBox(width: 10),
+                                          Container(
+                                              width: 1,
+                                              height: 44,
+                                              color: context.appSeparator),
                                           statChip(
                                               '총 무게',
                                               _formatWeight(
                                                   totalWeight * 1000)),
                                         ],
                                       ),
+                                      Divider(
+                                          height: 1,
+                                          color: context.appSeparator),
                                     ],
                                   );
                                 },
@@ -1260,12 +1262,10 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         1;
     final accent = _editorialAccent(context);
 
-    return CasualTextureSurface(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: EdgeInsets.zero,
-      color: context.appGroupedSurface,
-      borderRadius: 4,
-      borderColor: context.appSeparator,
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.appSeparator)),
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1281,7 +1281,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             );
           },
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(4, 18, 4, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1289,15 +1289,15 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      width: 72,
-                      height: 72,
+                      width: 104,
+                      height: 104,
                       child: Stack(
                         children: [
                           Positioned.fill(
                             child: ExerciseArt(
                               exerciseName: workout.name,
                               equipment: workout.equipment,
-                              height: 72,
+                              height: 104,
                               borderRadius:
                                   const BorderRadius.all(Radius.circular(4)),
                             ),
@@ -1388,10 +1388,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   decoration: BoxDecoration(
-                    color: _workoutSoftSurface(context),
                     border: Border(
                       top: BorderSide(color: context.appSeparator),
-                      bottom: BorderSide(color: context.appSeparator),
                     ),
                   ),
                   child: Row(
@@ -1449,12 +1447,10 @@ class _WorkoutScreenState extends State<WorkoutScreen>
     final label = workoutGroupDisplayLabel(first.groupType);
     final groupBadge = first.groupLabel != null ? ' ${first.groupLabel}' : '';
 
-    return CasualTextureSurface(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: EdgeInsets.zero,
-      color: context.appGroupedSurface,
-      borderRadius: 4,
-      borderColor: accent.withValues(alpha: 0.72),
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.appSeparator)),
+      ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1468,7 +1464,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
             );
           },
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(4, 18, 4, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1519,7 +1515,6 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                         vertical: 13,
                       ),
                       decoration: BoxDecoration(
-                        color: _workoutSoftSurface(context),
                         border: Border(
                           left: BorderSide(
                             color: accent,
