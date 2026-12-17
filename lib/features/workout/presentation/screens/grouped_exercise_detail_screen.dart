@@ -814,13 +814,11 @@ class _GroupedExerciseDetailScreenState
   }
 
   Widget _buildExerciseStatisticsSection(Color accent) {
-    return CasualTextureSurface(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      color: _detailSurface(context),
-      tint: _detailSurface(context),
-      textureOpacity: 0.40,
-      borderRadius: 18,
-      borderColor: _detailBorderColor(context),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(0, 12, 0, 10),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: _detailBorderColor(context))),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -868,10 +866,9 @@ class _GroupedExerciseDetailScreenState
                         constraints: const BoxConstraints(minHeight: 48),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: accent.withValues(alpha: 0.26),
+                          border: Border(
+                            bottom: BorderSide(
+                                color: accent.withValues(alpha: 0.5)),
                           ),
                         ),
                         alignment: Alignment.center,
@@ -1218,18 +1215,21 @@ class _GroupedExerciseDetailScreenState
           )
         : null;
 
-    return CasualTextureSurface(
+    return Container(
       key: ValueKey('round-container-$roundIndex'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(10),
-      color: isCurrent || isResting
-          ? _detailSoftSurface(context)
-          : _detailSurface(context),
-      tint: isCurrent || isResting ? accent : _detailSurface(context),
-      textureOpacity: isCurrent || isResting ? 0.30 : 0.40,
-      borderRadius: 20,
-      borderColor:
-          isCurrent || isResting ? accent : _detailBorderColor(context),
+      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: isCurrent || isResting
+            ? accent.withValues(alpha: 0.06)
+            : Colors.transparent,
+        border: Border(
+          bottom: BorderSide(color: _detailBorderColor(context)),
+          left: BorderSide(
+            color: isCurrent || isResting ? accent : Colors.transparent,
+            width: 2,
+          ),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1369,9 +1369,13 @@ class _GroupedExerciseDetailScreenState
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                IosHeroSurface(
+                Container(
                   margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
+                  decoration: BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(color: _detailBorderColor(context))),
+                  ),
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final compactHeader =
@@ -1684,14 +1688,12 @@ class _ExerciseRoundCard extends StatelessWidget {
     final needsWeight = exercise?.needsWeight ?? true;
     return SizedBox(
       width: double.infinity,
-      child: CasualTextureSurface(
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(16),
-        color: _detailSoftSurface(context),
-        tint: _detailSoftSurface(context),
-        textureOpacity: 0.38,
-        borderRadius: 18,
-        borderColor: _detailBorderColor(context),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: _detailBorderColor(context))),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1990,13 +1992,11 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CasualTextureSurface(
-      padding: const EdgeInsets.all(14),
-      color: _detailSurface(context),
-      tint: _detailSurface(context),
-      textureOpacity: 0.40,
-      borderRadius: 18,
-      borderColor: _detailBorderColor(context),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: _detailBorderColor(context))),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

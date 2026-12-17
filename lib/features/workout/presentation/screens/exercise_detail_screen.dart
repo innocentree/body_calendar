@@ -1046,10 +1046,9 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       BuildContext context, String title, String value, VoidCallback onTap) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: _detailSoftSurface(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant),
+      color: Colors.transparent,
+      shape: Border(
+        top: BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1255,9 +1254,15 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: IosHeroSurface(
+                child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: _detailBorderColor(context)),
+                      bottom: BorderSide(color: _detailBorderColor(context)),
+                    ),
+                  ),
                   child: Column(
                     children: [
                       Row(
@@ -1382,23 +1387,24 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   itemCount: _sets.length,
                   itemBuilder: (context, index) {
                     final set = _sets[index];
-                    return CasualTextureSurface(
+                    return Container(
                       key: ObjectKey(_tileControllers[index]),
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
-                      padding: EdgeInsets.zero,
-                      color: index == _currentSetIndex
-                          ? _detailSoftSurface(context)
-                          : _detailSurface(context),
-                      tint: index == _currentSetIndex
-                          ? _detailAccent(context)
-                          : _detailSurface(context),
-                      textureOpacity: index == _currentSetIndex ? 0.30 : 0.40,
-                      borderRadius: 18,
-                      borderColor: index == _currentSetIndex
-                          ? _detailAccent(context)
-                          : _detailBorderColor(context),
-                      showShadow: false,
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: index == _currentSetIndex
+                            ? _detailAccent(context).withValues(alpha: 0.06)
+                            : Colors.transparent,
+                        border: Border(
+                          bottom:
+                              BorderSide(color: _detailBorderColor(context)),
+                          left: BorderSide(
+                            color: index == _currentSetIndex
+                                ? _detailAccent(context)
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                      ),
                       child: Theme(
                         data: Theme.of(context).copyWith(
                           dividerColor: Colors.transparent,
@@ -2629,13 +2635,13 @@ class _StatBox extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _detailSurface(context),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isHighlighted
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.48)
-              : _detailBorderColor(context),
-          width: isHighlighted ? 1.4 : 1,
+        border: Border(
+          left: BorderSide(
+            color: isHighlighted
+                ? Theme.of(context).colorScheme.primary
+                : _detailBorderColor(context),
+            width: isHighlighted ? 2 : 1,
+          ),
         ),
       ),
       child: Column(
