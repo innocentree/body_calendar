@@ -370,7 +370,14 @@ class _GroupedExerciseDetailScreenState
 
   void _toggleRoundExpansion(int roundIndex) {
     setState(() {
-      _manualRoundExpansion[roundIndex] = !_isRoundExpanded(roundIndex);
+      final shouldExpand = !_isRoundExpanded(roundIndex);
+      if (shouldExpand) {
+        for (var i = 0; i < _resolvedRoundCount(); i++) {
+          _manualRoundExpansion[i] = i == roundIndex;
+        }
+      } else {
+        _manualRoundExpansion[roundIndex] = false;
+      }
     });
   }
 

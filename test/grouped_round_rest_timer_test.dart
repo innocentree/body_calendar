@@ -434,8 +434,13 @@ void main() {
 
     final currentToggle = find.byKey(const ValueKey('round-toggle-2'));
     await _scrollUntilBuilt(tester, currentToggle);
-    expect(find.byKey(const ValueKey('round-body-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('round-body-2')), findsNothing);
     await tester.tap(currentToggle);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('round-body-2')), findsOneWidget);
+    expect(firstBody, findsNothing);
+    await _scrollUntilBuilt(tester, firstToggle, down: false);
+    await tester.tap(firstToggle);
     await tester.pump();
     expect(find.byKey(const ValueKey('round-body-2')), findsNothing);
 
