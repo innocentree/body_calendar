@@ -115,7 +115,8 @@ class ExerciseRestActionPill extends StatelessWidget {
                         widthFactor: value,
                         heightFactor: 1,
                         child: ColoredBox(
-                          color: Colors.black.withValues(alpha: 0.14),
+                          key: const ValueKey('exercise-rest-gauge-fill'),
+                          color: Colors.black.withValues(alpha: 0.42),
                         ),
                       );
                     },
@@ -1448,24 +1449,31 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                               }
                             }
                           },
-                          leading: CircleAvatar(
-                            child: Text('${index + 1}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold)),
-                            backgroundColor: set.isCompleted
-                                ? _detailAccent(context)
-                                : index == _currentSetIndex
-                                    ? _detailAccent(context)
-                                        .withValues(alpha: 0.16)
-                                    : _detailSoftSurface(context),
-                            foregroundColor: set.isCompleted
-                                ? _detailOnAccent(context)
-                                : index == _currentSetIndex
-                                    ? _detailAccent(context)
-                                    : Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color,
+                          leading: Container(
+                            key: ValueKey('exercise-set-number-$index'),
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: set.isCompleted
+                                  ? _detailAccent(context)
+                                  : Colors.transparent,
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: _detailAccent(context),
+                                  width: index == _currentSetIndex ? 2 : 1,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              '${index + 1}'.padLeft(2, '0'),
+                              style: TextStyle(
+                                color: set.isCompleted
+                                    ? _detailOnAccent(context)
+                                    : _detailAccent(context),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                           title: Text(
                             _exercise?.needsWeight ?? true

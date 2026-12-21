@@ -149,7 +149,7 @@ class _RestFabOverlayState extends State<RestFabOverlay> {
                   alignment: Alignment.centerLeft,
                   widthFactor: progress,
                   child: ColoredBox(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: Colors.black.withValues(alpha: 0.36),
                   ),
                 ),
               ),

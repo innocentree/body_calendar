@@ -1135,7 +1135,7 @@ class _GroupedExerciseDetailScreenState
                               color: statusColor.withValues(alpha: 0.4))),
                     ),
                     child: Text(
-                      '${roundIndex + 1}',
+                      '${roundIndex + 1}'.padLeft(2, '0'),
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.w800,
@@ -2062,7 +2062,7 @@ class _InlineRoundRestTimer extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
+                      color: accent.withValues(alpha: 0.34),
                     ),
                   ),
                 ),

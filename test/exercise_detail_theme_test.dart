@@ -420,7 +420,8 @@ void main() {
     );
   });
 
-  testWidgets('rest action clips to its rectangular shape in light and dark themes',
+  testWidgets(
+      'rest action clips to its rectangular shape in light and dark themes',
       (tester) async {
     tester.view.physicalSize = const Size(320, 160);
     tester.view.devicePixelRatio = 1;
@@ -453,8 +454,7 @@ void main() {
       final material = tester.widget<Material>(
         find.byKey(const ValueKey('exercise-rest-action-pill')),
       );
-      expect(
-          material.borderRadius, const BorderRadius.all(Radius.circular(4)));
+      expect(material.borderRadius, const BorderRadius.all(Radius.circular(4)));
       expect(material.clipBehavior, Clip.antiAlias);
       expect(material.color, theme.colorScheme.surfaceContainerHighest);
       expect(
@@ -534,7 +534,13 @@ void main() {
         final gradient = (background.decoration as BoxDecoration).gradient!
             as LinearGradient;
         expect(gradient.colors, expectedGradient);
+        final fill = tester.widget<ColoredBox>(
+          find.byKey(const ValueKey('exercise-rest-gauge-fill')),
+        );
         for (final color in gradient.colors) {
+          final filledColor = Color.alphaBlend(fill.color, color);
+          expect(contrastRatio(filledColor, color), greaterThan(1.5));
+          expect(contrastRatio(Colors.white, filledColor), greaterThan(4.5));
           expect(
             contrastRatio(Colors.white, color),
             greaterThan(4.5),
