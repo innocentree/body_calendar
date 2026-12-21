@@ -11,6 +11,7 @@ import '../../domain/models/exercise.dart';
 import '../../../../core/utils/hangul_utils.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/casual_texture.dart';
+import '../widgets/exercise_art.dart';
 
 class SelectExerciseScreen extends StatefulWidget {
   final String title;
@@ -479,11 +480,8 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: context.appPrimaryContainer,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: context.appPrimary.withValues(alpha: 0.34),
-                    ),
+                    border: Border(
+                        left: BorderSide(color: context.appPrimary, width: 2)),
                   ),
                   child: Text(
                     widget.helperText!,
@@ -499,9 +497,8 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
               child: Container(
                 height: 52,
                 decoration: BoxDecoration(
-                  color: context.appGroupedSurface,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: context.appSeparator),
+                  border:
+                      Border(bottom: BorderSide(color: context.appSeparator)),
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -537,9 +534,8 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: context.appGroupedSurface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: context.appSeparator),
+                    border:
+                        Border(bottom: BorderSide(color: context.appSeparator)),
                   ),
                   child: Row(
                     children: [
@@ -581,7 +577,7 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
             onPressed: _navigateToAddExercise,
             minimumSize: const Size(56, 56),
             padding: EdgeInsets.zero,
-            borderRadius: 28,
+            borderRadius: 4,
             child: const Icon(Icons.add_rounded),
           ),
         ),
@@ -641,73 +637,73 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
       itemCount: exercises.length,
       itemBuilder: (context, index) {
         final exercise = exercises[index];
-        return CasualTextureSurface(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: EdgeInsets.zero,
-          color: context.appGroupedSurface,
-          borderRadius: 20,
+        return Container(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: context.appSeparator)),
+          ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              minTileHeight: 76,
-              leading: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: context.appPrimaryContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.fitness_center_rounded,
-                  size: 19,
-                  color: context.appOnPrimaryContainer,
-                ),
-              ),
-              title: Text(
-                exercise.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (exercise.description.isNotEmpty)
-                    Text(
-                      exercise.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  const SizedBox(height: 2),
-                  Text(
-                    exercise.needsWeight
-                        ? '${exercise.sets}세트 · ${exercise.weight}kg'
-                        : '${exercise.sets}세트',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              trailing: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
+            child: InkWell(
               onTap: () => _showVariations(exercise),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 72,
+                      child: ExerciseArt(
+                        exerciseName: exercise.name,
+                        equipment: exercise.equipment,
+                        height: 72,
+                        borderRadius: BorderRadius.zero,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(exercise.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  )),
+                          if (exercise.description.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(exercise.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: context.appSecondaryText,
+                                    )),
+                          ],
+                          const SizedBox(height: 5),
+                          Text(
+                            exercise.needsWeight
+                                ? '${exercise.sets}세트 · ${exercise.weight}kg'
+                                : '${exercise.sets}세트',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(Icons.chevron_right_rounded,
+                        color: context.appSecondaryText),
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -717,32 +713,29 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
 
   Widget _buildTabButton(String text) {
     final isSelected = _selectedTab == text;
-    return InkWell(
-      borderRadius: BorderRadius.circular(15),
-      onTap: () {
-        setState(() {
-          _selectedTab = text;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.all(3),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? context.appPrimaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: isSelected
-              ? Border.all(
-                  color: context.appPrimary.withValues(alpha: 0.42),
-                )
-              : null,
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: isSelected
-                ? context.appOnPrimaryContainer
-                : Theme.of(context).textTheme.bodySmall?.color,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: () => setState(() => _selectedTab = text),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: isSelected ? context.appPrimary : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: isSelected ? context.appPrimary : context.appSecondaryText,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.normal,
+            ),
           ),
         ),
       ),
@@ -758,7 +751,7 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 2.2,
+        childAspectRatio: 2.7,
       ),
       itemCount: categories.length,
       itemBuilder: (context, index) {
@@ -767,41 +760,27 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
           button: true,
           label: category,
           excludeSemantics: true,
-          child: CasualTextureSurface(
-            padding: EdgeInsets.zero,
-            color: context.appGroupedSurface,
-            borderRadius: 20,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.appSeparator)),
+            ),
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  setState(() {
-                    _selectedTab = category;
-                  });
-                },
+                onTap: () => setState(() => _selectedTab = category),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
                     children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: context.appPrimaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          category.substring(0, 1),
-                          style: TextStyle(
-                            color: context.appOnPrimaryContainer,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      Text(
+                        (index + 1).toString().padLeft(2, '0'),
+                        style: TextStyle(
+                          color: context.appPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Text(
                           category,
@@ -813,6 +792,8 @@ class _SelectExerciseScreenState extends State<SelectExerciseScreen> {
                           ),
                         ),
                       ),
+                      Icon(Icons.chevron_right_rounded,
+                          size: 20, color: context.appSecondaryText),
                     ],
                   ),
                 ),
