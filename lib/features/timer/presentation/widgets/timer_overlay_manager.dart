@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:body_calendar/core/navigation/app_navigator.dart';
 import 'package:body_calendar/features/calendar/presentation/widgets/overlay_helper_impl.dart';
 import 'package:body_calendar/features/timer/bloc/timer_bloc.dart';
+import 'package:body_calendar/features/timer/presentation/rest_timer_cue_player.dart';
 import 'package:body_calendar/features/timer/data/rest_timer_overlay_bridge.dart';
 import 'package:body_calendar/features/timer/presentation/timer_navigation.dart';
 import 'package:body_calendar/features/timer/presentation/widgets/rest_timer_overlay_consent_dialog.dart';
@@ -26,6 +27,7 @@ class _TimerOverlayManagerState extends State<TimerOverlayManager>
     with WidgetsBindingObserver, WindowListener {
   static const _overlayConsentKey = 'rest_timer_overlay_consent_v1';
 
+  final RestTimerCuePlayer _cuePlayer = RestTimerCuePlayer();
   final RestTimerOverlayBridge _androidBridge = RestTimerOverlayBridge();
   Future<void> _androidSync = Future.value();
   _AndroidTimerSnapshot _lastAndroidSnapshot =
@@ -41,6 +43,7 @@ class _TimerOverlayManagerState extends State<TimerOverlayManager>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(_cuePlayer.configure());
     if (Platform.isWindows) {
       windowManager.addListener(this);
     } else if (Platform.isAndroid) {
@@ -118,6 +121,7 @@ class _TimerOverlayManagerState extends State<TimerOverlayManager>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_cuePlayer.dispose());
     if (Platform.isWindows) {
       windowManager.removeListener(this);
     } else if (Platform.isAndroid) {
@@ -344,6 +348,7 @@ class _TimerOverlayManagerState extends State<TimerOverlayManager>
   Widget build(BuildContext context) {
     return BlocListener<TimerBloc, TimerState>(
       listener: (context, state) {
+        _cuePlayer.handleState(state);
         if (Platform.isAndroid) {
           _syncAndroidTimer(state);
           return;

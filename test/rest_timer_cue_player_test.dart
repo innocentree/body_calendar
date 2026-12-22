@@ -6,6 +6,53 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final selectedDate = DateTime(2026, 10, 1);
 
+  test('remaining seconds reach zero only at the deadline', () {
+    final deadline = DateTime(2026, 10, 1, 12);
+    int remaining(int microsecondsBefore) => TimerBloc.remainingSeconds(
+          deadline,
+          deadline.subtract(Duration(microseconds: microsecondsBefore)),
+        );
+    expect(remaining(10000001), 11);
+    expect(remaining(10000000), 10);
+    expect(remaining(3000000), 3);
+    expect(remaining(2000000), 2);
+    expect(remaining(1000000), 1);
+    expect(remaining(1), 1);
+    expect(remaining(0), 0);
+    expect(remaining(-1), 0);
+  });
+
+  testWidgets('countdown emits each warning at its deadline and completes',
+      (tester) async {
+    var now = DateTime(2026, 10, 1, 12);
+    final bloc = TimerBloc(ticker: const Ticker(), now: () => now);
+    addTearDown(bloc.close);
+    final cues = <String>[];
+    final subscription = bloc.stream.listen((state) {
+      final cue = restTimerCueForState(state);
+      if (cue != null) cues.add('${state.duration}:$cue');
+    });
+    addTearDown(subscription.cancel);
+    bloc.add(TimerStarted(
+      duration: 12,
+      exerciseName: 'test',
+      selectedDate: selectedDate,
+    ));
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      now = now.add(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+    }
+    expect(cues, [
+      '10:RestTimerCue.warning',
+      '3:RestTimerCue.warning',
+      '2:RestTimerCue.warning',
+      '1:RestTimerCue.warning',
+      '0:RestTimerCue.complete',
+    ]);
+  });
+
   group('restTimerCueForState', () {
     test('uses the existing warning seconds and completion cue', () {
       for (final duration in const [10, 3, 2, 1]) {

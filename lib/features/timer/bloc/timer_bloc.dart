@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:body_calendar/core/utils/ticker.dart';
 
 part 'timer_event.dart';
@@ -9,6 +10,7 @@ part 'timer_state.dart';
 
 class TimerBloc extends Bloc<TimerEvent, TimerState> {
   final Ticker _ticker;
+  final DateTime Function() _now;
   StreamSubscription<int>? _tickerSubscription;
 
   String? exerciseName;
@@ -17,8 +19,9 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   GroupTimerNavigationContext? groupNavigationContext;
   DateTime? _expiresAt; // Internal tracking of expiration time
 
-  TimerBloc({required Ticker ticker})
+  TimerBloc({required Ticker ticker, DateTime Function()? now})
       : _ticker = ticker,
+        _now = now ?? DateTime.now,
         super(const TimerInitial(0)) {
     on<TimerStarted>(_onStarted);
     on<TimerPaused>(_onPaused);
@@ -38,7 +41,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   void _onStarted(TimerStarted event, Emitter<TimerState> emit) {
     _tickerSubscription?.cancel();
     final duration = event.duration < 0 ? 0 : event.duration;
-    _expiresAt = DateTime.now().add(Duration(seconds: duration));
+    _expiresAt = _now().add(Duration(seconds: duration));
     exerciseName = event.exerciseName;
     selectedDate = event.selectedDate;
     ownerId = event.ownerId;
@@ -65,7 +68,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   void _onResumed(TimerResumed event, Emitter<TimerState> emit) {
     if (state is TimerRunPause) {
       final remaining = state.duration;
-      _expiresAt = DateTime.now().add(Duration(seconds: remaining));
+      _expiresAt = _now().add(Duration(seconds: remaining));
       _restartTicker(remaining);
 
       emit(TimerRunInProgress(
@@ -92,7 +95,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       final adjustedRemaining =
           (oldState.duration + delta).clamp(0, event.duration);
 
-      _expiresAt = DateTime.now().add(Duration(seconds: adjustedRemaining));
+      _expiresAt = _now().add(Duration(seconds: adjustedRemaining));
       _restartTicker(adjustedRemaining);
       emit(
         TimerRunInProgress(
@@ -131,7 +134,7 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
       return;
     }
 
-    _expiresAt = DateTime.now().add(Duration(seconds: remaining));
+    _expiresAt = _now().add(Duration(seconds: remaining));
     emit(
       TimerRunInProgress(
         remaining,
@@ -142,13 +145,22 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
     _restartTicker(remaining);
   }
 
+  @visibleForTesting
+  static int remainingSeconds(DateTime deadline, DateTime now) =>
+      _remainingSeconds(deadline, now);
+
+  static int _remainingSeconds(DateTime deadline, DateTime now) {
+    final remainingMicros = deadline.difference(now).inMicroseconds;
+    return remainingMicros <= 0 ? 0 : (remainingMicros + 999999) ~/ 1000000;
+  }
+
   void _restartTicker(int ticks) {
     _tickerSubscription?.cancel();
     if (ticks <= 0) return;
-    _tickerSubscription = _ticker.tick(ticks: ticks).listen((_) {
-      final now = DateTime.now();
+    _tickerSubscription = _ticker.tick(ticks: ticks + 1).listen((_) {
+      final now = _now();
       if (_expiresAt != null) {
-        final remaining = _expiresAt!.difference(now).inSeconds;
+        final remaining = _remainingSeconds(_expiresAt!, now);
         add(_TimerTicked(
             duration: remaining < 0 ? 0 : remaining, expiresAt: _expiresAt));
       }
@@ -156,18 +168,16 @@ class TimerBloc extends Bloc<TimerEvent, TimerState> {
   }
 
   void _onTicked(_TimerTicked event, Emitter<TimerState> emit) {
+    if (state is! TimerRunInProgress || event.expiresAt != _expiresAt) return;
     int duration = event.duration;
 
     if (_expiresAt != null) {
-      final remaining = _expiresAt!.difference(DateTime.now()).inSeconds;
+      final remaining = _remainingSeconds(_expiresAt!, _now());
       duration = remaining < 0 ? 0 : remaining;
     }
 
-    if (state is! TimerRunInProgress) {
-      emit(duration > 0
-          ? TimerRunInProgress(duration, duration, expiresAt: _expiresAt)
-          : const TimerRunComplete());
-      return;
+    if (duration == 0) {
+      _tickerSubscription?.cancel();
     }
 
     emit(

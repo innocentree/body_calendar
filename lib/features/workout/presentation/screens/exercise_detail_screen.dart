@@ -1,5 +1,4 @@
 import 'package:body_calendar/features/timer/bloc/timer_bloc.dart';
-import 'package:body_calendar/features/timer/presentation/rest_timer_cue_player.dart';
 import 'package:body_calendar/features/cloud_sync/data/services/cloud_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -225,7 +224,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   double _weightStep = 5.0;
   int _repsStep = 1;
   int _restTimeStep = 10;
-  final RestTimerCuePlayer _restTimerCuePlayer = RestTimerCuePlayer();
   bool _isLbs = false;
 
   void _updateAllSetsUnit(bool isLbs) {
@@ -265,7 +263,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     super.initState();
     _currentWeight = widget.initialWeight.toDouble();
     _exerciseRepository = GetIt.I<ExerciseRepository>();
-    unawaited(_restTimerCuePlayer.configure());
     unawaited(_initialize());
   }
 
@@ -274,7 +271,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     for (final timer in _highlightTimers) {
       timer.cancel();
     }
-    unawaited(_restTimerCuePlayer.dispose());
     super.dispose();
   }
 
@@ -1205,18 +1201,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       }
 
       // === UI ===
-      return BlocListener<TimerBloc, TimerState>(
-        listener: (context, state) {
-          final timerBloc = context.read<TimerBloc>();
-          if (restTimerBelongsToSoloExercise(
-            bloc: timerBloc,
-            exerciseName: widget.exerciseName,
-            selectedDate: widget.selectedDate,
-          )) {
-            _restTimerCuePlayer.handleState(state);
-          }
-        },
-        child: Scaffold(
+      return Scaffold(
           appBar: AppBar(
             title: Text(widget.exerciseName,
                 overflow: TextOverflow.ellipsis,
@@ -2439,7 +2424,6 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               ),
             ],
           ),
-        ),
       );
     } catch (e, st) {
       debugPrint('Error in build: $e\n$st');

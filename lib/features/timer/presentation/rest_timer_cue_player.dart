@@ -51,38 +51,69 @@ bool _isSameDate(DateTime? first, DateTime second) {
 }
 
 class RestTimerCuePlayer {
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _warningPlayer = AudioPlayer();
+  final AudioPlayer _completePlayer = AudioPlayer();
+  Future<void>? _configuration;
+  final Set<int> _playedWarnings = {};
+  TimerState? _previousState;
 
-  Future<void> configure() async {
+  Future<void> configure() => _configuration ??= _configure();
+
+  Future<void> _configure() async {
     try {
-      await _audioPlayer.setPlayerMode(PlayerMode.lowLatency);
-      await _audioPlayer.setReleaseMode(ReleaseMode.stop);
-      await _audioPlayer.setAudioContext(
-        AudioContextConfig(
-          route: AudioContextConfigRoute.system,
-          duckAudio: true,
-        ).build(),
-      );
+      for (final player in [_warningPlayer, _completePlayer]) {
+        await player.setPlayerMode(PlayerMode.lowLatency);
+        await player.setReleaseMode(ReleaseMode.stop);
+        await player.setAudioContext(
+          AudioContextConfig(
+            route: AudioContextConfigRoute.system,
+            duckAudio: true,
+          ).build(),
+        );
+      }
+      await _warningPlayer.setSource(AssetSource('sounds/rest_warning.wav'));
+      await _completePlayer.setSource(AssetSource('sounds/rest_complete.wav'));
     } catch (error) {
-      debugPrint('Failed to configure rest timer cue player: $error');
+      debugPrint('Failed to configure rest timer cues: $error');
     }
   }
 
   void handleState(TimerState state) {
-    switch (restTimerCueForState(state)) {
-      case RestTimerCue.warning:
-        unawaited(Vibration.vibrate(duration: 100));
-        unawaited(_audioPlayer.play(AssetSource('sounds/beep.mp3')));
-        return;
-      case RestTimerCue.complete:
-        unawaited(Vibration.vibrate(duration: 500));
-        unawaited(_audioPlayer.play(AssetSource('sounds/bell.mp3')));
-        unawaited(_audioPlayer.play(AssetSource('sounds/bell.mp3')));
-        return;
-      case null:
-        return;
+    final previous = _previousState;
+    if (state is TimerInitial ||
+        (state is TimerRunInProgress &&
+            (previous == null ||
+                previous is TimerInitial ||
+                previous is TimerRunComplete ||
+                (previous is TimerRunInProgress &&
+                    state.duration > previous.duration)))) {
+      _playedWarnings.clear();
+    }
+    _previousState = state;
+    final cue = restTimerCueForState(state);
+    if (cue == null) return;
+    if (cue == RestTimerCue.warning && !_playedWarnings.add(state.duration))
+      return;
+    if (cue == RestTimerCue.complete && previous is TimerRunComplete) return;
+    unawaited(_play(cue));
+  }
+
+  Future<void> _play(RestTimerCue cue) async {
+    try {
+      await configure();
+      final player =
+          cue == RestTimerCue.warning ? _warningPlayer : _completePlayer;
+      await player.stop();
+      await player.resume();
+      unawaited(
+          Vibration.vibrate(duration: cue == RestTimerCue.warning ? 100 : 500));
+    } catch (error) {
+      debugPrint('Failed to play rest timer cue: $error');
     }
   }
 
-  Future<void> dispose() => _audioPlayer.dispose();
+  Future<void> dispose() async {
+    await _warningPlayer.dispose();
+    await _completePlayer.dispose();
+  }
 }

@@ -7,7 +7,6 @@ import 'package:body_calendar/core/widgets/horizontal_dial_picker.dart';
 import 'package:body_calendar/core/widgets/ios_widgets.dart';
 import 'package:body_calendar/features/cloud_sync/data/services/cloud_sync_service.dart';
 import 'package:body_calendar/features/timer/bloc/timer_bloc.dart';
-import 'package:body_calendar/features/timer/presentation/rest_timer_cue_player.dart';
 import 'package:body_calendar/features/workout/domain/models/exercise.dart';
 import 'package:body_calendar/features/workout/domain/models/exercise_set.dart';
 import 'package:body_calendar/features/workout/domain/models/workout_group_type.dart';
@@ -78,7 +77,6 @@ class _GroupedExerciseDetailScreenState
   bool _isLoading = true;
   final double _weightStep = 5.0;
   final int _repStep = 1;
-  final RestTimerCuePlayer _restTimerCuePlayer = RestTimerCuePlayer();
   final Set<int> _automaticExpandedRounds = {};
   final Map<int, bool> _manualRoundExpansion = {};
   int? _lastCurrentRoundIndex;
@@ -88,7 +86,6 @@ class _GroupedExerciseDetailScreenState
   void initState() {
     super.initState();
     _exerciseRepository = GetIt.I<ExerciseRepository>();
-    unawaited(_restTimerCuePlayer.configure());
     _workouts = [...widget.workouts]
       ..sort((a, b) => (a.groupOrder ?? 0).compareTo(b.groupOrder ?? 0));
     _initialize();
@@ -96,7 +93,6 @@ class _GroupedExerciseDetailScreenState
 
   @override
   void dispose() {
-    unawaited(_restTimerCuePlayer.dispose());
     super.dispose();
   }
 
@@ -1321,15 +1317,6 @@ class _GroupedExerciseDetailScreenState
         listener: (context, state) {
           final timerBloc = context.read<TimerBloc>();
           _syncRoundExpansion(timerBloc, state);
-          if (restTimerBelongsToGroup(
-            bloc: timerBloc,
-            groupId: _groupTimerId,
-            sessionIndex: _workouts.first.sessionIndex,
-            recordDay: widget.recordDay,
-            selectedDate: widget.selectedDate,
-          )) {
-            _restTimerCuePlayer.handleState(state);
-          }
         },
         child: Tooltip(
           message: '라운드 추가',

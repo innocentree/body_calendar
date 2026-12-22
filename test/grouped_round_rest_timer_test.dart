@@ -181,7 +181,8 @@ void main() {
     }
     await tester.binding.setSurfaceSize(const Size(400, 700));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final timerBloc = TimerBloc(ticker: const Ticker());
+    var clock = DateTime(2026, 9, 17, 12);
+    final timerBloc = TimerBloc(ticker: const Ticker(), now: () => clock);
     addTearDown(timerBloc.close);
 
     await tester.pumpWidget(
@@ -261,6 +262,7 @@ void main() {
     final gauge = find.byKey(const ValueKey('round-timer-gauge'));
     final initialGaugeWidth = tester.getSize(gauge).width;
     expect(initialGaugeWidth, tester.getSize(headerAction).width);
+    clock = clock.add(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     final decreasedGaugeWidth = tester.getSize(gauge).width;
     expect(decreasedGaugeWidth, lessThan(initialGaugeWidth));
